@@ -91,7 +91,13 @@
         const purpose = String(response.lead.purpose).replaceAll("_", " ");
         const wall = /^sim/i.test(response.lead.installation) ? "sim" : "não";
         const message = `Olá, autorizo a ImporteLED a me atender sobre esta estimativa de painel de LED: ${family}, ${area} m², P${pitch}, lâmpada ${current.lamp}, finalidade: ${purpose}, fixação na parede: ${wall}. Origem por m²: ${usd.format(current.total / NATIONALIZATION_FACTOR / current.area)}. Origem total: ${usd.format(current.total / NATIONALIZATION_FACTOR)}. Nacionalizado por m²: ${brl.format(current.total / current.area)}. Nacionalizado total estimado: ${brl.format(current.total)} (origem × 2 × cotação fixa de R$ 6,00). Se eu pedir PARAR, não quero receber novos contatos.`;
-        document.querySelector("#consultant").href = `https://wa.me/5551980295513?text=${encodeURIComponent(message)}`;
+        const url = `https://wa.me/5551980295513?text=${encodeURIComponent(message)}`;
+        document.querySelectorAll('#consultant, .business-content a.btn, .business-content a[href*="wa.me/"], .business-content a[href*="whatsapp.com/"]').forEach(link => {
+          link.href = url;
+          link.textContent = "Validar com um consultor";
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        });
       };
       updateConsultant(quote);
       const lampSelect = document.querySelector("#lamp-select");
