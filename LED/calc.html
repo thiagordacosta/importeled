@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sua estimativa de painel LED | ImporteLED</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#0b1220;--soft:#44506b;--line:#e7eaf0;--blue:#1f6bff}
+    *{box-sizing:border-box}body{margin:0;background:#f8fbff;color:var(--ink);font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+    #led-canvas,.backdrop{position:fixed;inset:0;width:100%;height:100%}#led-canvas{z-index:0}.backdrop{z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(248,251,255,.96),rgba(248,251,255,.78) 48%,rgba(248,251,255,.42)),linear-gradient(0deg,rgba(248,251,255,.94),rgba(248,251,255,.26) 56%,rgba(248,251,255,.76))}.site-header,main{position:relative;z-index:2}
+    .site-header{background:rgba(255,255,255,.9);border-bottom:1px solid var(--line)}.header-inner{max-width:1120px;height:68px;margin:auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;letter-spacing:-.01em}.brand-mark{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#1f6bff,#5aa0ff)}.header-link{font-size:.875rem;color:var(--soft);text-decoration:none}.header-link:hover{color:var(--blue)}
+    main{max-width:760px;margin:0 auto;padding:72px 24px 88px}.eyebrow{margin:0 0 12px;color:var(--blue);font-size:.75rem;letter-spacing:.1em;font-weight:800;text-transform:uppercase}h1{margin:0;font-size:clamp(2.15rem,6vw,3.5rem);letter-spacing:-.045em;line-height:1.08}main>p:not(.eyebrow){margin:16px 0 30px;color:var(--soft);max-width:580px}
+    .card{padding:36px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(10,20,40,.04),0 8px 28px rgba(10,20,40,.05)}h2{margin:0;font-size:1.35rem;letter-spacing:-.025em}#verification p,#lamp-help{color:var(--soft)}#surname-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+    button,select,.consultant{font:inherit}button{min-height:52px;padding:12px 16px;border:1px solid #cbd2df;border-radius:10px;background:#fff;color:var(--ink);text-align:left;font-weight:600;cursor:pointer}button:hover:not(:disabled){border-color:var(--blue);background:#f0f5ff}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible,.consultant:focus-visible{outline:3px solid #8cb6ff;outline-offset:3px}
+    #status{color:#a52b30;font-size:.94rem}#status:empty{display:none}.result-label{margin:0;color:var(--soft);font-size:.9rem;font-weight:600}.price{margin:5px 0 24px;color:var(--ink);font-size:clamp(2rem,6vw,3rem);font-weight:800;letter-spacing:-.045em;line-height:1.15}dl{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:0 0 26px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}dt{color:var(--soft);font-size:.83rem}dd{margin:4px 0 0;font-weight:700}label{display:block;font-weight:700;margin-bottom:8px}select{width:100%;padding:13px 14px;border:1px solid #cbd2df;border-radius:10px;background:#fff;color:var(--ink)}select:disabled{color:var(--soft)}#lamp-help{margin:7px 0 22px;font-size:.875rem}small{display:block;color:var(--soft);line-height:1.6}.consultant{display:block;margin-top:26px;padding:14px 20px;border-radius:999px;text-align:center;text-decoration:none;background:var(--blue);color:#fff;font-weight:700}.consultant:hover{background:#155ae0}
+    @media(max-width:540px){main{padding-top:48px}.card{padding:24px}#surname-choices{grid-template-columns:1fr}dl{grid-template-columns:1fr 1fr}.header-link{font-size:.8rem}}
+  </style>
+</head>
+<body>
+  <canvas id="led-canvas" aria-hidden="true"></canvas><div class="backdrop" aria-hidden="true"></div>
+  <header class="site-header"><div class="header-inner"><a class="brand" href="https://importeled.club/" aria-label="ImporteLED, página inicial"><span class="brand-mark" aria-hidden="true"></span><span>ImporteLED</span></a><a class="header-link" href="https://importeled.club/">Voltar ao site</a></div></header>
+  <main>
+    <p class="eyebrow">ImporteLED · Sua estimativa</p>
+    <h1>Confira sua estimativa</h1>
+    <p id="verification-intro">Confirme o sobrenome informado no formulário para acessar a estimativa.</p>
+    <br id="verification-gap" hidden>
+    <section class="card" aria-label="Consulta de orçamento">
+      <p id="status" role="status" aria-live="polite"></p>
+      <div id="verification" hidden><h2>Qual é o seu sobrenome?</h2><p>Selecione o sobrenome informado no formulário.</p><div id="surname-choices"></div></div>
+      <div id="result" hidden>
+        <p class="result-label">Estimativa do painel nacionalizado por metro quadrado</p><p class="price" id="unit-total"></p>
+        <dl><div><dt>Área</dt><dd id="area"></dd></div><div><dt>Aplicação</dt><dd id="family"></dd></div><div><dt>Pixel pitch</dt><dd id="pitch"></dd></div><div><dt>Estimativa do painel nacionalizado</dt><dd id="total"></dd></div></dl>
+        <label for="lamp-select">Lâmpada LED</label><select id="lamp-select" aria-describedby="lamp-help"></select><p id="lamp-help"></p>
+        <small>Valor preliminar do painel, antes da instalação.</small>
+        <a class="consultant" id="consultant" target="_blank" rel="noopener noreferrer">Validar com um consultor</a>
+      </div>
+    </section>
+  </main>
+  <script src="background.js"></script><script src="../assets/led-prices.js"></script><script src="calc-config.js"></script><script src="calc.js"></script>
+</body></html>
