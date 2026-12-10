@@ -8,16 +8,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="business.css">
   <style>
     :root{--ink:#0b1220;--soft:#44506b;--line:#e7eaf0;--blue:#1f6bff}
     *{box-sizing:border-box}body{margin:0;background:#f8fbff;color:var(--ink);font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
     #led-canvas,.backdrop{position:fixed;inset:0;width:100%;height:100%}#led-canvas{z-index:0}.backdrop{z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(248,251,255,.96),rgba(248,251,255,.78) 48%,rgba(248,251,255,.42)),linear-gradient(0deg,rgba(248,251,255,.94),rgba(248,251,255,.26) 56%,rgba(248,251,255,.76))}.site-header,main{position:relative;z-index:2}
     .site-header{background:rgba(255,255,255,.9);border-bottom:1px solid var(--line)}.header-inner{max-width:1120px;height:68px;margin:auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
-    .brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;letter-spacing:-.01em}.brand-mark{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#1f6bff,#5aa0ff)}.header-link{font-size:.875rem;color:var(--soft);text-decoration:none}.header-link:hover{color:var(--blue)}
+    .brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;letter-spacing:-.01em}.brand-mark{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#1f6bff,#5aa0ff)}.header-link{font-size:.875rem;color:var(--soft);text-decoration:none}.header-link:hover{color:var(--blue)}.header-nav{display:flex;gap:20px;align-items:center}.header-nav a{font-size:.875rem;color:var(--soft);text-decoration:none}.header-nav a:hover{color:var(--blue)}@media(max-width:900px){.header-nav{display:none}}
     main{max-width:760px;margin:0 auto;padding:72px 24px 88px}.eyebrow{margin:0 0 12px;color:var(--blue);font-size:.75rem;letter-spacing:.1em;font-weight:800;text-transform:uppercase}h1{margin:0;font-size:clamp(2.15rem,6vw,3.5rem);letter-spacing:-.045em;line-height:1.08}main>p:not(.eyebrow){margin:16px 0 30px;color:var(--soft);max-width:580px}
     .card{padding:36px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(10,20,40,.04),0 8px 28px rgba(10,20,40,.05)}h2{margin:0;font-size:1.35rem;letter-spacing:-.025em}#verification p,#lamp-help{color:var(--soft)}#surname-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
     button,select,.consultant{font:inherit}button{min-height:52px;padding:12px 16px;border:1px solid #cbd2df;border-radius:10px;background:#fff;color:var(--ink);text-align:left;font-weight:600;cursor:pointer}button:hover:not(:disabled){border-color:var(--blue);background:#f0f5ff}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible,.consultant:focus-visible{outline:3px solid #8cb6ff;outline-offset:3px}
-    #status{color:#a52b30;font-size:.94rem}#status:empty{display:none}.result-label{margin:0;color:var(--soft);font-size:.9rem;font-weight:600}.price{margin:5px 0 24px;color:var(--ink);font-size:clamp(2rem,6vw,3rem);font-weight:800;letter-spacing:-.045em;line-height:1.15}dl{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:0 0 26px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}dt{color:var(--soft);font-size:.83rem}dd{margin:4px 0 0;font-weight:700}label{display:block;font-weight:700;margin-bottom:8px}select{width:100%;padding:13px 14px;border:1px solid #cbd2df;border-radius:10px;background:#fff;color:var(--ink)}select:disabled{color:var(--soft)}#lamp-help{margin:7px 0 22px;font-size:.875rem}small{display:block;color:var(--soft);line-height:1.6}.consultant{display:block;margin-top:26px;padding:14px 20px;border-radius:999px;text-align:center;text-decoration:none;background:var(--blue);color:#fff;font-weight:700}.consultant:hover{background:#155ae0}
+    #status{color:#a52b30;font-size:.94rem}#status:empty{display:none}.savings{margin:0 0 26px;padding:18px 20px;background:#f0f5ff;border:1px solid #d8e3fa;border-radius:10px;color:var(--ink)}.savings strong{display:block;color:var(--blue);font-size:1.15rem}.savings span{display:block;margin-top:4px;color:var(--soft);font-size:.875rem}.national-comparison{margin:-12px 0 24px;color:#b42318;font-size:.95rem}.national-comparison strong{font-weight:700}.result-label{margin:0;color:var(--soft);font-size:.9rem;font-weight:600}.price{margin:5px 0 24px;color:var(--ink);font-size:clamp(2rem,6vw,3rem);font-weight:800;letter-spacing:-.045em;line-height:1.15}dl{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:0 0 26px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}dt{color:var(--soft);font-size:.83rem}dd{margin:4px 0 0;font-weight:700}label{display:block;font-weight:700;margin-bottom:8px}select{width:100%;padding:13px 14px;border:1px solid #cbd2df;border-radius:10px;background:#fff;color:var(--ink)}select:disabled{color:var(--soft)}#lamp-help{margin:7px 0 22px;font-size:.875rem}small{display:block;color:var(--soft);line-height:1.6}.consultant{display:block;margin-top:26px;padding:14px 20px;border-radius:999px;text-align:center;text-decoration:none;background:var(--blue);color:#fff;font-weight:700}.consultant:hover{background:#155ae0}
+    .price-comparison{margin-bottom:26px;border:1px solid #cfddf7;border-radius:16px;overflow:hidden;background:#f7faff}.comparison-main{padding:22px 24px;background:linear-gradient(120deg,#edf4ff,#f8fbff)}.comparison-main .result-label{color:#2855a0}.comparison-main .price{margin:7px 0 0;color:#134fc5}.comparison-bottom{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:17px 24px;background:#fff}.comparison-reference{color:var(--soft);font-size:.85rem}.comparison-reference strong{display:block;color:#b42318;font-size:1.08rem}.comparison-saving{text-align:left;color:#137348;font-size:.85rem;font-weight:600}.comparison-saving strong{display:block;font-size:1.05rem}.comparison-note{margin:0;padding:0 24px 16px;background:#fff;color:var(--soft);font-size:.75rem;line-height:1.45}
     @media(max-width:540px){main{padding-top:48px}.card{padding:24px}#surname-choices{grid-template-columns:1fr}dl{grid-template-columns:1fr 1fr}.header-link{font-size:.8rem}}
   </style>
 </head>
@@ -33,7 +35,11 @@
       <p id="status" role="status" aria-live="polite"></p>
       <div id="verification" hidden><h2>Qual é o seu sobrenome?</h2><p>Selecione o sobrenome informado no formulário.</p><div id="surname-choices"></div></div>
       <div id="result" hidden>
-        <p class="result-label">Estimativa do painel nacionalizado por metro quadrado</p><p class="price" id="unit-total"></p>
+        <div class="price-comparison">
+          <div class="comparison-main"><p class="result-label">Seu preço direto de fábrica ImporteLED</p><p class="price" id="unit-total"></p></div>
+          <div class="comparison-bottom"><div class="comparison-reference">Revendedores nacionais<strong id="national-price"></strong></div><div class="comparison-saving">Economia estimada<strong id="savings-unit"></strong></div></div>
+          <p class="comparison-note">Para algumas aplicações não é possível encontrar disponiblilidade em revendedores.</p>
+        </div>
         <dl><div><dt>Área</dt><dd id="area"></dd></div><div><dt>Aplicação</dt><dd id="family"></dd></div><div><dt>Pixel pitch</dt><dd id="pitch"></dd></div><div><dt>Estimativa do painel nacionalizado</dt><dd id="total"></dd></div></dl>
         <label for="lamp-select">Lâmpada LED</label><select id="lamp-select" aria-describedby="lamp-help"></select><p id="lamp-help"></p>
         <small>Valor preliminar do painel, antes da instalação.</small>
@@ -41,5 +47,230 @@
       </div>
     </section>
   </main>
+  <div class="business-content" id="business-content" hidden>
+      <!-- Hero / Nosso Modelo -->
+      <section class="block hero" id="modelo">
+        <div class="container hero-grid">
+          <div class="hero-visual">
+            <img src="../assets/hero-led-panels-featured.png" alt="Painéis de LED vistos de frente com um módulo em destaque" />
+          </div>
+          <div>
+            <p class="eyebrow">Nosso Modelo</p>
+            <h1>Temos uma fábrica parceira, validada, de quem importamos.</h1>
+            <p class="lead">
+              Importamos no seu CNPJ e cobramos pela consultoria.
+            </p>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <a class="btn btn-primary" href="https://api.whatsapp.com/send/?phone=5551980295513&text=Ol%C3%A1%2C+autorizo+a+ImporteLED+a+me+atender+pelo+WhatsApp+sobre+pain%C3%A9is+de+LED+e+consultoria+de+importa%C3%A7%C3%A3o.+Se+eu+pedir+PARAR%2C+n%C3%A3o+quero+receber+novos+contatos.&type=phone_number&app_absent=0">Começar orçamento</a>
+            </div>
+            <p class="consent-note">
+              Ao iniciar uma conversa pelo WhatsApp, você autoriza a ImporteLED a responder sobre este orçamento,
+              visita técnica e conteúdos diretamente relacionados. Para interromper contatos, responda PARAR.
+              Consulte a <a href="../politica-privacidade.html">Política de Privacidade</a>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pré-requisitos -->
+      <section class="block" id="requisitos" style="padding-top:40px;">
+        <div class="container">
+          <div class="section-head">
+            <h2>Pré-requisitos</h2>
+          </div>
+          <div class="requirements">
+            <article class="req-card">
+              <div class="req-num">01</div>
+              <h3>Empresa Ativa</h3>
+              <p>
+                Para iniciar um processo de importação formal no Brasil, é indispensável que a empresa esteja ativa
+                e devidamente regularizada.
+              </p>
+            </article>
+            <article class="req-card">
+              <div class="req-num">02</div>
+              <h3>Certificado Digital e-CNPJ</h3>
+              <p>
+                Para habilitar o Domicílio Tributário Eletrônico (DTE) no portal e-CAC da Receita Federal, é
+                necessário que a empresa possua um certificado digital do tipo e-CNPJ.
+              </p>
+            </article>
+            <article class="req-card">
+              <div class="req-num">03</div>
+              <h3>Certificado Digital e-CPF</h3>
+              <p>
+                Para solicitar a habilitação no RADAR Siscomex é essencial que o responsável legal da empresa
+                possua um certificado digital do tipo e-CPF.
+              </p>
+            </article>
+            <article class="req-card">
+              <div class="req-num">04</div>
+              <h3>Doc. Contábil Atualizada</h3>
+              <p>
+                Para realizar o cadastro em corretoras de câmbio no Brasil e habilitar operações de câmbio, é
+                fundamental que a empresa apresente documentação contábil atualizada e devidamente assinada.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Banner: Entrega em 90 dias -->
+      <section class="block" style="padding-top:24px;">
+        <div class="container">
+          <div class="banner">
+            <h2>Entrega em 90 dias</h2>
+            <p>Prazo desde a confirmação do pedido até a chegada no seu endereço.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Caso de Sucesso -->
+      <section class="block" id="caso">
+        <div class="container case-grid">
+          <div class="case-copy">
+            <h2>Caso de Sucesso</h2>
+            <p>
+              A Fullpromo, referência em soluções de PDV, campanhas e eventos, modernizou suas ativações de marca
+              ao importar LED de ponta da China com nossa gestão completa de importação, garantindo economia,
+              segurança e conformidade aduaneira. Hoje, confia em nosso trabalho para continuar encantando
+              grandes marcas com experiências visuais de alto impacto.
+            </p>
+            <div>
+              <a class="btn btn-primary" href="#caso">Ler caso</a>
+            </div>
+          </div>
+          <div class="case-visual">
+            <img src="../assets/fullpromo-case.png" alt="Logotipo da Fullpromo em fundo laranja" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Featuring: adicionar novos projetos e valores confirmados nesta seção. -->
+      <section class="block" id="featuring" aria-labelledby="featuring-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Projetos e resultados</p>
+            <h2 id="featuring-title">Featuring</h2>
+            <p>Conheça os projetos com painéis de LED e a economia de importar direto da fábrica.</p>
+          </div>
+          <article class="featuring-card" aria-labelledby="featuring-fullpromo">
+            <div class="featuring-project">
+              <figure class="featuring-photo">
+                <img src="../assets/fullpromo-installation.png" alt="Simulação de um painel de LED instalado em um estande de evento" loading="lazy" width="1672" height="941" />
+              </figure>
+              <p class="eyebrow">Projeto em destaque</p>
+              <h3 id="featuring-fullpromo">Fullpromo</h3>
+            </div>
+            <div class="featuring-savings">
+              <p class="eyebrow">Economia no projeto</p>
+              <h4>Resultado da importação</h4>
+              <p>Economia de 40% em relação ao orçamento no Brasil.</p>
+              <!-- Comparar orçamentos de mesmo escopo e incluir todos os custos da importação. -->
+              <dl class="featuring-costs">
+                <div>
+                  <dt>Orçamento no Brasil</dt>
+                  <dd>R$ 300.000</dd>
+                </div>
+                <div>
+                  <dt>Custo total da importação</dt>
+                  <dd>R$ 175.000</dd>
+                </div>
+                <div class="featuring-total">
+                  <dt>Economia em R$ e %</dt>
+                  <dd>R$ 125.000 · 40%</dd>
+                </div>
+              </dl>
+            </div>
+          </article>
+          <article class="featuring-card" aria-labelledby="featuring-aztek">
+            <div class="featuring-project">
+              <figure class="featuring-photo">
+                <img src="../assets/aztek-control-room-v4.png" alt="Simulação de sala de controle com quatro estações, cada monitor exibindo uma parte diferente do painel de LED na parede" loading="lazy" width="1672" height="941" />
+              </figure>
+              <p class="eyebrow">Projeto em destaque</p>
+              <h3 id="featuring-aztek">Aztek</h3>
+            </div>
+            <div class="featuring-savings">
+              <p class="eyebrow">Economia no projeto</p>
+              <h4>Resultado da importação</h4>
+              <p>Economia de 40% em relação ao orçamento no Brasil.</p>
+              <dl class="featuring-costs">
+                <div>
+                  <dt>Orçamento no Brasil</dt>
+                  <dd>R$ 125.000</dd>
+                </div>
+                <div>
+                  <dt>Custo total da importação</dt>
+                  <dd>R$ 75.000</dd>
+                </div>
+                <div class="featuring-total">
+                  <dt>Economia em R$ e %</dt>
+                  <dd>R$ 50.000 · 40%</dd>
+                </div>
+              </dl>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Pagamento -->
+      <section class="block" id="pagamento" style="padding-top:24px;">
+        <div class="container">
+          <div class="section-head">
+            <h2>Pagamento em Três Parcelas</h2>
+            <p>Fluxo previsível, sem juros adicionais ao longo da operação.</p>
+          </div>
+          <div class="installments">
+            <div class="inst-card">
+              <p class="inst-pct">25%</p>
+              <h4>D+0</h4>
+              <p>Entrada no fechamento do pedido.</p>
+            </div>
+            <div class="inst-card">
+              <p class="inst-pct">25%</p>
+              <h4>D+30</h4>
+              <p>Parcela vinculada ao fim da produção e ao embarque.</p>
+            </div>
+            <div class="inst-card">
+              <p class="inst-pct">50%</p>
+              <h4>D+90</h4>
+              <p>Parcela final na chegada e aceite da mercadoria.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ICMS-ST -->
+      <section class="block" style="padding-top:24px;">
+        <div class="container">
+          <div class="icms">
+            <div>
+              <h2>Isenção de ICMS-ST</h2>
+              <p>
+                Bem do Ativo Imobilizado: Por se tratar de um bem destinado ao uso da empresa
+                e não à revenda, a operação não está sujeita à incidência do ICMS-ST
+                (Substituição Tributária), reduzindo significativamente o custo final da importação.
+              </p>
+              <a class="btn btn-primary" href="https://api.whatsapp.com/send/?phone=5551980295513&text=Ol%C3%A1%2C+autorizo+a+ImporteLED+a+me+atender+pelo+WhatsApp+sobre+pain%C3%A9is+de+LED+e+consultoria+de+importa%C3%A7%C3%A3o.+Se+eu+pedir+PARAR%2C+n%C3%A3o+quero+receber+novos+contatos.&type=phone_number&app_absent=0">Simular</a>
+            </div>
+            <div class="icms-visual" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© ImporteLED · CNPJ 18.484.529/0001-93 · Painéis de LED direto de fábrica.</span>
+        <span class="legal-links">
+          <a href="../politica-privacidade.html">Política de Privacidade</a>
+          <a href="mailto:thiago@caring.com.br">Suporte por e-mail</a>
+          <a
+            href="https://wa.me/5551980295513?text=Ol%C3%A1%2C%20autorizo%20a%20ImporteLED%20a%20me%20atender%20pelo%20WhatsApp%20sobre%20pain%C3%A9is%20de%20LED%20e%20consultoria%20de%20importa%C3%A7%C3%A3o.%20Se%20eu%20pedir%20PARAR%2C%20n%C3%A3o%20quero%20receber%20novos%20contatos."
+            rel="noopener"
+          >Falar com um consultor</a>
+        </span>
+      </div>
+    </footer>
+  </div>
   <script src="background.js"></script><script src="../assets/led-prices.js"></script><script src="calc-config.js"></script><script src="calc.js"></script>
 </body></html>

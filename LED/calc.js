@@ -103,6 +103,8 @@
         try {
           const updated = estimate(response.lead, globalThis.ImporteLEDPriceTable, lampSelect.value);
           const currency = new Intl.NumberFormat("pt-BR", {style:"currency",currency:"BRL"});
+          document.querySelector("#national-price").textContent = `${currency.format(updated.total / updated.area / 0.6242)} / m²`;
+          document.querySelector("#savings-unit").textContent = `${currency.format(updated.total / updated.area / 0.6242 - updated.total / updated.area)} / m² (37,58%)`;
           document.querySelector("#total").textContent = currency.format(updated.total);
           document.querySelector("#unit-total").textContent = `${currency.format(updated.total / updated.area)} / m²`;
           updateConsultant(updated);
@@ -111,6 +113,8 @@
       });
       const set = (id, value) => { document.getElementById(id).textContent = value; };
       const currency = new Intl.NumberFormat("pt-BR", {style:"currency",currency:"BRL"});
+      set("national-price", `${currency.format(quote.total / quote.area / 0.6242)} / m²`);
+      set("savings-unit", `${currency.format(quote.total / quote.area / 0.6242 - quote.total / quote.area)} / m² (37,58%)`);
       set("total", currency.format(quote.total));
       set("unit-total", `${currency.format(quote.total / quote.area)} / m²`);
       set("area", `${quote.area.toLocaleString("pt-BR")} m²`);
@@ -125,7 +129,7 @@
             status.textContent = "Não foi possível acessar o orçamento. O sobrenome selecionado está incorreto.";
             return;
           }
-          verification.hidden = true; document.querySelector("#verification-intro").hidden = true; document.querySelector("#verification-gap").hidden = false; result.hidden = false; status.textContent = "";
+          verification.hidden = true; document.querySelector("#business-content").hidden = false; document.querySelector("#verification-intro").hidden = true; document.querySelector("#verification-gap").hidden = false; result.hidden = false; status.textContent = "";
         });
         return button;
       }));
