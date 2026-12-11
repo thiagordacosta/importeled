@@ -124,6 +124,10 @@
       set("total", currency.format(quote.total));
       set("unit-total", `${currency.format(quote.total / quote.area)} / m²`);
       set("area", `${quote.area.toLocaleString("pt-BR")} m²`);
+      document.querySelector("#area-notice").hidden = quote.area >= 6;
+      const minimumMessage = `Olá, autorizo a ImporteLED a me atender sobre um painel de LED de ${quote.area.toLocaleString("pt-BR")} m². Gostaria de validar as opções, pois a área mínima informada é de 6 m². Se eu pedir PARAR, não quero receber novos contatos.`;
+      document.querySelector("#minimum-consultant").href = `https://wa.me/5551980295513?text=${encodeURIComponent(minimumMessage)}`;
+      document.querySelector("#quote-content").hidden = quote.area < 6;
       set("family", `${quote.application === "indoor" ? "Interno" : "Externo"} · ${quote.family.startsWith("rental") ? "móvel / locação" : "fixo"}`);
       set("pitch", `P${quote.pitch.toLocaleString("pt-BR", {maximumFractionDigits:3})}`);
       choices.replaceChildren(...challenge.choices.map(name => {
@@ -135,7 +139,7 @@
             status.textContent = "Não foi possível acessar o orçamento. O sobrenome selecionado está incorreto.";
             return;
           }
-          verification.hidden = true; document.querySelector("#business-content").hidden = false; document.querySelector("#verification-intro").hidden = true; document.querySelector("#verification-gap").hidden = false; result.hidden = false; status.textContent = "";
+          verification.hidden = true; document.querySelector("#business-content").hidden = quote.area < 6; document.querySelector("#verification-intro").hidden = true; document.querySelector("#verification-gap").hidden = false; result.hidden = false; status.textContent = "";
         });
         return button;
       }));

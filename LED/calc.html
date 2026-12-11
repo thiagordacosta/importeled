@@ -19,6 +19,7 @@
     .card{padding:36px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(10,20,40,.04),0 8px 28px rgba(10,20,40,.05)}h2{margin:0;font-size:1.35rem;letter-spacing:-.025em}#verification p,#lamp-help{color:var(--soft)}#surname-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
     button,select,.consultant{font:inherit}button{min-height:52px;padding:12px 16px;border:1px solid #cbd2df;border-radius:10px;background:#fff;color:var(--ink);text-align:left;font-weight:600;cursor:pointer}button:hover:not(:disabled){border-color:var(--blue);background:#f0f5ff}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible,.consultant:focus-visible{outline:3px solid #8cb6ff;outline-offset:3px}
     #status{color:#a52b30;font-size:.94rem}#status:empty{display:none}.savings{margin:0 0 26px;padding:18px 20px;background:#f0f5ff;border:1px solid #d8e3fa;border-radius:10px;color:var(--ink)}.savings strong{display:block;color:var(--blue);font-size:1.15rem}.savings span{display:block;margin-top:4px;color:var(--soft);font-size:.875rem}.national-comparison{margin:-12px 0 24px;color:#b42318;font-size:.95rem}.national-comparison strong{font-weight:700}.result-label{margin:0;color:var(--soft);font-size:.9rem;font-weight:600}.price{margin:5px 0 24px;color:var(--ink);font-size:clamp(2rem,6vw,3rem);font-weight:800;letter-spacing:-.045em;line-height:1.15}#result dl{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:0 0 26px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}#result dt{color:var(--soft);font-size:.83rem}#result dd{margin:4px 0 0;font-weight:700}label{display:block;font-weight:700;margin-bottom:8px}select{width:100%;padding:13px 14px;border:1px solid #cbd2df;border-radius:10px;background:#fff;color:var(--ink)}select:disabled{color:var(--soft)}#lamp-help{margin:7px 0 22px;font-size:.875rem}small{display:block;color:var(--soft);line-height:1.6}.consultant{display:block;margin-top:26px;padding:14px 20px;border-radius:999px;text-align:center;text-decoration:none;background:var(--blue);color:#fff;font-weight:700}.consultant:hover{background:#155ae0}
+    .area-notice{margin:0 0 22px;padding:14px 16px;border:1px solid #f2cf82;border-radius:10px;background:#fff8e6;color:#704b00;font-size:.9rem}.area-notice[hidden]{display:none}
     .price-comparison{margin-bottom:26px;border:1px solid #cfddf7;border-radius:16px;overflow:hidden;background:#f7faff}.comparison-main{padding:22px 24px;background:linear-gradient(120deg,#edf4ff,#f8fbff)}.comparison-main .result-label{color:#2855a0}.comparison-main .price{margin:7px 0 0;color:#134fc5}.comparison-bottom{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:17px 24px;background:#fff}.comparison-reference{color:var(--soft);font-size:.85rem}.comparison-reference strong{display:block;color:#b42318;font-size:1.08rem}.comparison-saving{text-align:left;color:#137348;font-size:.85rem;font-weight:600}.comparison-saving strong{display:block;font-size:1.05rem}.comparison-note{margin:0;padding:0 24px 16px;background:#fff;color:var(--soft);font-size:.75rem;line-height:1.45}
     @media(max-width:540px){main{padding-top:48px}.card{padding:24px}#surname-choices{grid-template-columns:1fr}#result dl{grid-template-columns:1fr 1fr}.header-link{font-size:.8rem}}
   </style>
@@ -35,6 +36,8 @@
       <p id="status" role="status" aria-live="polite"></p>
       <div id="verification" hidden><h2>Qual é o seu sobrenome?</h2><p>Selecione o sobrenome informado no formulário.</p><div id="surname-choices"></div></div>
       <div id="result" hidden>
+        <div id="area-notice" hidden><p class="area-notice">A área mínima para o painel é de 6 m². A área informada é menor.</p><a class="consultant" id="minimum-consultant" target="_blank" rel="noopener noreferrer">Validar com um consultor</a></div>
+        <div id="quote-content">
         <div class="price-comparison">
           <div class="comparison-main"><p class="result-label">Seu preço direto de fábrica ImporteLED</p><p class="price" id="unit-total"></p></div>
           <div class="comparison-bottom"><div class="comparison-reference">Revendedores nacionais<strong id="national-price"></strong></div><div class="comparison-saving">Economia estimada<strong id="savings-unit"></strong></div></div>
@@ -44,6 +47,7 @@
         <label for="lamp-select">Lâmpada LED</label><select id="lamp-select" aria-describedby="lamp-help"></select><p id="lamp-help"></p>
         <small>Valor preliminar do painel, antes da instalação.</small>
         <a class="consultant" id="consultant" target="_blank" rel="noopener noreferrer">Validar com um consultor</a>
+        </div>
       </div>
     </section>
   </main>
@@ -272,5 +276,5 @@
       </div>
     </footer>
   </div>
-  <script src="background.js"></script><script src="../assets/led-prices.js"></script><script src="calc-config.js"></script><script src="calc.js?v=20261210-3"></script>
+  <script src="background.js"></script><script src="../assets/led-prices.js"></script><script src="calc-config.js"></script><script src="calc.js?v=20261211-3"></script>
 </body></html>
