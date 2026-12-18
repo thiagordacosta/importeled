@@ -27,7 +27,7 @@ const panelPreview = (() => {
   return {
     reset() { rotate(-25); },
     setModel(model, family) {
-      const rental = family === 'rental_indoor';
+      const rental = family.startsWith('rental_');
       stage.dataset.type = rental ? 'rental' : 'fixed';
       stage.setAttribute('aria-label', rental ? 'Rotação do módulo Rental' : 'Rotação do módulo fixo');
       const dimensions = model.module_mm?.split('x').map(Number);

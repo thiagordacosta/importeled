@@ -1,0 +1,548 @@
+{
+  "rental_outdoor": [
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 1391,
+      "lamp": "Ruisheng",
+      "series": "D",
+      "refresh_hz": 7680,
+      "scan": 24
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 1431,
+      "lamp": "Sinyopto",
+      "series": "D",
+      "refresh_hz": 7680,
+      "scan": 24
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 1468,
+      "lamp": "Kinglight",
+      "series": "D",
+      "refresh_hz": 7680,
+      "scan": 24
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 1902,
+      "lamp": "Nationstar",
+      "series": "D",
+      "refresh_hz": 7680,
+      "scan": 24
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 1116,
+      "lamp": "Ruisheng",
+      "series": "D",
+      "refresh_hz": 7680,
+      "scan": 28
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 1176,
+      "lamp": "Sinyopto",
+      "series": "D",
+      "refresh_hz": 7680,
+      "scan": 28
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 1176,
+      "lamp": "Kinglight",
+      "series": "D",
+      "refresh_hz": 7680,
+      "scan": 28
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 1259,
+      "lamp": "Nationstar",
+      "series": "D",
+      "refresh_hz": 7680,
+      "scan": 28
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 971,
+      "lamp": "Ruisheng",
+      "series": "D",
+      "refresh_hz": 7680,
+      "scan": 16
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 993,
+      "lamp": "Sinyopto",
+      "series": "D",
+      "refresh_hz": 7680,
+      "scan": 16
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 1013,
+      "lamp": "Kinglight",
+      "series": "D",
+      "refresh_hz": 7680,
+      "scan": 16
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 1031,
+      "lamp": "Nationstar",
+      "series": "D",
+      "refresh_hz": 7680,
+      "scan": 16
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 990,
+      "lamp": "Huaguang",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 1037,
+      "lamp": "Rayshine",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 1174,
+      "lamp": "Kinglight",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 1249,
+      "lamp": "Nationstar",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 876,
+      "lamp": "Huaguang",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 923,
+      "lamp": "Rayshine",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 1060,
+      "lamp": "Kinglight",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 1135,
+      "lamp": "Nationstar",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 865,
+      "lamp": "Huaguang",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 890,
+      "lamp": "Rayshine",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 999,
+      "lamp": "Kinglight",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 1052,
+      "lamp": "Nationstar",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 752,
+      "lamp": "Huaguang",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 777,
+      "lamp": "Rayshine",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 886,
+      "lamp": "Kinglight",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 939,
+      "lamp": "Nationstar",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 734,
+      "lamp": "Huaguang",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 740,
+      "lamp": "Rayshine",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 812,
+      "lamp": "Kinglight",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 824,
+      "lamp": "Nationstar",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 621,
+      "lamp": "Huaguang",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 627,
+      "lamp": "Rayshine",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 699,
+      "lamp": "Kinglight",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 711,
+      "lamp": "Nationstar",
+      "series": "A",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 844,
+      "lamp": "Huaguang",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 891,
+      "lamp": "Rayshine",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 1028,
+      "lamp": "Kinglight",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 1103,
+      "lamp": "Nationstar",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 761,
+      "lamp": "Huaguang",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 808,
+      "lamp": "Rayshine",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 945,
+      "lamp": "Kinglight",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.604,
+      "usd_per_m2": 1020,
+      "lamp": "Nationstar",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 720,
+      "lamp": "Huaguang",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 744,
+      "lamp": "Rayshine",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 854,
+      "lamp": "Kinglight",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 907,
+      "lamp": "Nationstar",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 632,
+      "lamp": "Huaguang",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 657,
+      "lamp": "Rayshine",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 766,
+      "lamp": "Kinglight",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 2.976,
+      "usd_per_m2": 819,
+      "lamp": "Nationstar",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 589,
+      "lamp": "Huaguang",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 601,
+      "lamp": "Rayshine",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 667,
+      "lamp": "Kinglight",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 679,
+      "lamp": "Nationstar",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 501,
+      "lamp": "Huaguang",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 513,
+      "lamp": "Rayshine",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 579,
+      "lamp": "Kinglight",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 3.91,
+      "usd_per_m2": 591,
+      "lamp": "Nationstar",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 4.81,
+      "usd_per_m2": 557,
+      "lamp": "Huaguang",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 4.81,
+      "usd_per_m2": 564,
+      "lamp": "Rayshine",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 4.81,
+      "usd_per_m2": 604,
+      "lamp": "Kinglight",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 4.81,
+      "usd_per_m2": 613,
+      "lamp": "Nationstar",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x500"
+    },
+    {
+      "pitch": 4.81,
+      "usd_per_m2": 470,
+      "lamp": "Huaguang",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 4.81,
+      "usd_per_m2": 476,
+      "lamp": "Rayshine",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 4.81,
+      "usd_per_m2": 516,
+      "lamp": "Kinglight",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    },
+    {
+      "pitch": 4.81,
+      "usd_per_m2": 526,
+      "lamp": "Nationstar",
+      "series": "RA",
+      "refresh_hz": 3840,
+      "cabinet_mm": "500x1000"
+    }
+  ]
+}

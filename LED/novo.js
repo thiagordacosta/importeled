@@ -24,19 +24,21 @@
   }
   const byId = id => document.getElementById(id);
   const strip = byId('pitches');
-  async function loadIndoorPrices() {
+  async function loadPrices(environment) {
+    const base = `data/prices_${environment}`;
+    const unavailable = `Tabela ${environment} indisponível.`;
     if (location.protocol === 'file:') {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'data/prices_indoor.local.js';
+        script.src = base + '.local.js';
         script.onload = resolve;
-        script.onerror = () => reject(new Error('Tabela indoor indisponível.'));
+        script.onerror = () => reject(new Error(unavailable));
         document.head.append(script);
       });
-      return globalThis.indoorPreview;
+      return globalThis[environment + 'Preview'];
     }
-    const response = await fetch('data/prices_indoor.json', {cache: 'no-cache'});
-    if (!response.ok) throw new Error('Tabela indoor indisponível.');
+    const response = await fetch(base + '.json', {cache: 'no-cache'});
+    if (!response.ok) throw new Error(unavailable);
     return response.json();
   }
   const pricing = globalThis.ImporteLEDExpertPricing;
@@ -60,13 +62,14 @@
     return details.join(' · ');
   }
 
-  function configure(lead, table) {
+  function configure(lead, table, environment) {
     const rental = /^n[aã]o/i.test(lead.installation) || /alugar|publicidade/i.test(lead.purpose);
-    const family = rental ? 'rental_indoor' : 'indoor_fixed_front';
+    const family = rental ? 'rental_' + environment : environment + '_fixed_front';
+    if (!table[family]) throw new Error('Ainda não há preços para painéis fixos de ambiente externo.');
     const rows = table[family].filter(row => row.usd_per_m2 > 0 && row.lamp?.toLowerCase() !== 'sinyopto');
     if (!rows.length) throw new Error('Sem preços para esta configuração.');
     panelPreview.reset();
-    const requested = pricing.formPitch(lead.distanceIn);
+    const requested = pricing.formPitch(environment === 'outdoor' ? lead.distanceOut : lead.distanceIn);
     const closest = (items, pitch) => items.reduce((best, row) =>
       Math.abs(row.pitch - pitch) < Math.abs(best.pitch - pitch) ? row : best);
     const series = byId('series');
@@ -176,11 +179,13 @@
         status.textContent = area ? 'A área mínima do painel é de 6 m².' : 'Não foi possível identificar a área no formulário.';
         return;
       }
-      if (!/indoor|intern/i.test(lead.application) || /outdoor|extern/i.test(lead.application)) {
-        status.textContent = 'A tabela disponível contém apenas preços para ambientes internos.';
+      const environment = /outdoor|extern/i.test(lead.application) ? 'outdoor'
+        : /indoor|intern/i.test(lead.application) ? 'indoor' : null;
+      if (!environment) {
+        status.textContent = 'Não foi possível identificar o ambiente no formulário.';
         return;
       }
-      configure(lead, await loadIndoorPrices());
+      configure(lead, await loadPrices(environment), environment);
       byId('lookup').hidden = true;
       byId('estimate').hidden = false;
       byId('price').parentElement.focus();
