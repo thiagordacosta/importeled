@@ -33,8 +33,6 @@ const panelPreview = (() => {
       const dimensions = model.module_mm?.split('x').map(Number);
       style.setProperty('--ratio', dimensions ? dimensions[0] / dimensions[1] : 1);
       style.setProperty('--dot', Math.max(2, model.pitch * 1.15) + 'px');
-      document.getElementById('panel-size').textContent = dimensions
-        ? 'Módulo ' + dimensions.join(' × ') + ' mm · ' : '';
     }
   };
 })();
