@@ -162,11 +162,17 @@
     strip.children[index].focus();
   };
 
+  byId('email').addEventListener('input', () => {
+    byId('status').textContent = '';
+    byId('area-help').hidden = true;
+  });
+
   byId('lookup').addEventListener('submit', async event => {
     event.preventDefault();
     byId('submit').disabled = true;
     byId('email').readOnly = true;
     const status = byId('status');
+    byId('area-help').hidden = true;
     status.textContent = 'Consultando o formulário…';
     try {
       const lead = await findLeadByEmail(byId('email').value);
@@ -176,6 +182,7 @@
       }
       const area = pricing.area(lead.area);
       if (!area || area < 6) {
+        byId('area-help').hidden = Boolean(area);
         status.textContent = area ? 'A área mínima do painel é de 6 m².' : 'Não foi possível identificar a área no formulário.';
         return;
       }

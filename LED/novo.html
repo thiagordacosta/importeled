@@ -71,9 +71,9 @@
     #series button[aria-pressed="true"] { background: #155ddd; border-color: #155ddd; color: white; }
     #series-picker p { margin-top: 8px; font-size: 14px; }
     #total strong { color: #0b1934; white-space: nowrap; }
-    #whatsapp { display: block; width: fit-content; margin: 24px auto 4px; padding: 15px 22px;
+    .whatsapp:not([hidden]) { display: block; width: fit-content; margin: 24px auto 4px; padding: 15px 22px;
       background: #087b4a; color: white; font-weight: 700; border-radius: 12px; text-decoration: none; }
-    #whatsapp:hover { background: #06623b; }
+    .whatsapp:hover { background: #06623b; }
     form { margin: 0 auto; max-width: 380px; padding: 30px 24px; text-align: left; background: white;
       border: 1px solid #e7eaf0; border-radius: 18px; box-shadow: 0 8px 28px #0a14280d; }
     form p:first-child { color: #155ddd; font-weight: 700; margin-bottom: 18px; }
@@ -96,6 +96,8 @@
       <input id="email" type="email" autocomplete="email" maxlength="254" placeholder="Seu e-mail" required>
       <button id="submit" type="submit">Acessar estimativa</button>
       <p id="status" role="status"></p>
+      <a id="area-help" class="whatsapp" hidden target="_blank" rel="noopener noreferrer"
+         href="https://wa.me/5551980295513?text=Ol%C3%A1%2C%20ImporteLED%21%20Preciso%20de%20ajuda%20para%20confirmar%20as%20medidas%20do%20painel%20e%20receber%20uma%20cota%C3%A7%C3%A3o.">Falar com consultor</a>
     </form>
     <section id="estimate" hidden>
       <p class="pitch-hint">Selecione outro pixel pitch para comparar.</p>
@@ -126,7 +128,7 @@
       <p>Painel de LED a partir de</p>
       <h1 tabindex="-1"><span id="price"></span><span class="unit">/m²</span></h1>
       <p id="total" role="status"></p>
-      <a id="whatsapp" target="_blank" rel="noopener noreferrer">Falar com consultor</a>
+      <a id="whatsapp" class="whatsapp" target="_blank" rel="noopener noreferrer">Falar com consultor</a>
       <button id="change">Trocar e-mail</button>
     </section>
   </header>
@@ -134,6 +136,6 @@
   <script src="expert-pricing.js"></script>
   <script src="calc-config.js"></script>
   <script src="panel-preview.js?v=20261218-3"></script>
-  <script src="novo.js?v=20261218-3"></script>
+  <script src="novo.js?v=20261218-4"></script>
 </body>
 </html>
