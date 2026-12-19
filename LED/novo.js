@@ -129,13 +129,25 @@
     return details.join(' · ');
   }
 
+  function showConsultant(message) {
+    const help = byId('lookup-help');
+    help.href = 'https://wa.me/5551980295513?text=' + encodeURIComponent(message);
+    help.hidden = false;
+  }
+
   function configure(lead, table, environment, area, dimensions) {
     if (!/^(sim|n[aã]o)/i.test(lead.installation) || !lead.purpose.trim()) {
       throw new Error('Faltam informações técnicas no formulário. Fale com nosso time para concluir a estimativa.');
     }
     const rental = /^n[aã]o/i.test(lead.installation) || /alugar|publicidade/i.test(lead.purpose);
     const family = rental ? 'rental_' + environment : environment + '_fixed_front';
-    if (!table[family]) throw new Error('Ainda não há preços para painéis fixos de ambiente externo.');
+    if (!table[family]?.length) {
+      if (family === 'outdoor_fixed_front') {
+        showConsultant('Olá, ImporteLED! Gostaria de uma cotação para um painel fixo de ambiente externo.');
+        throw new Error('Ainda não há preços para painéis fixos de ambiente externo.');
+      }
+      throw new Error('Sem preços para esta configuração.');
+    }
     const rows = table[family].filter(row => row.usd_per_m2 > 0 && row.pitch > 0);
     if (!rows.length) throw new Error('Sem preços para esta configuração.');
     panelPreview.reset();
@@ -262,7 +274,7 @@
 
   byId('email').addEventListener('input', () => {
     byId('status').textContent = '';
-    byId('area-help').hidden = true;
+    byId('lookup-help').hidden = true;
   });
 
   byId('lookup').addEventListener('submit', async event => {
@@ -270,7 +282,7 @@
     byId('submit').disabled = true;
     byId('email').readOnly = true;
     const status = byId('status');
-    byId('area-help').hidden = true;
+    byId('lookup-help').hidden = true;
     status.textContent = 'Consultando o formulário…';
     try {
       const lead = await findLeadByEmail(byId('email').value);
@@ -280,7 +292,7 @@
       }
       const area = pricing.area(lead.area);
       if (!area || area < 6) {
-        byId('area-help').hidden = Boolean(area);
+        if (!area) showConsultant('Olá, ImporteLED! Preciso de ajuda para confirmar as medidas do painel e receber uma cotação.');
         status.textContent = area ? 'A área mínima do painel é de 6 m².' : 'Não foi possível identificar a área no formulário.';
         return;
       }
