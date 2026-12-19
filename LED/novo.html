@@ -67,9 +67,17 @@
     #series { display: flex; justify-content: center; gap: 10px; }
     #series button { width: 52px; height: 52px; padding: 0; font-size: 18px; font-weight: 700;
       background: white; color: #155ddd; border: 1px solid #ccd6e7; border-radius: 10px; }
-    #series button:hover { border-color: #155ddd; }
+    #series button:disabled { opacity: .4; cursor: default; }
+    #series button:enabled:hover { border-color: #155ddd; }
     #series button[aria-pressed="true"] { background: #155ddd; border-color: #155ddd; color: white; }
     #series-picker p { margin-top: 8px; font-size: 14px; }
+    #commercial { margin: 10px auto; color: #455978; font-size: 15px; }
+    #terms { max-width: 420px; margin: 12px auto; text-align: left; font-size: 14px; color: #455978; }
+    #terms summary { text-align: center; color: #155ddd; cursor: pointer; }
+    #terms dl { padding: 14px; border-radius: 12px; background: #fff; }
+    #terms .payment { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; }
+    #terms dd { white-space: nowrap; margin: 0; font-weight: 600; }
+    #terms p { font-size: 13px; }
     #total strong { color: #0b1934; white-space: nowrap; }
     .whatsapp:not([hidden]) { display: block; width: fit-content; margin: 24px auto 4px; padding: 15px 22px;
       background: #087b4a; color: white; font-weight: 700; border-radius: 12px; text-decoration: none; }
@@ -128,6 +136,12 @@
       <p>Painel de LED a partir de</p>
       <h1 tabindex="-1"><span id="price"></span><span class="unit">/m²</span></h1>
       <p id="total" role="status"></p>
+      <p id="commercial"></p>
+      <details id="terms">
+        <summary>Pagamento e prazo de entrega</summary>
+        <dl id="payments"></dl>
+        <p>Prazo estimado de 90 dias. Valores sujeitos à variação cambial e à confirmação da fábrica.</p>
+      </details>
       <a id="whatsapp" class="whatsapp" target="_blank" rel="noopener noreferrer">Falar com consultor</a>
       <button id="change">Trocar e-mail</button>
     </section>
@@ -136,7 +150,7 @@
   <script src="expert-pricing.js"></script>
   <script src="calc-config.js"></script>
   <script src="panel-preview.js?v=20261218-3"></script>
-  <script src="import-cost.js?v=20261219-1"></script>
-  <script src="novo.js?v=20261219-1"></script>
+  <script src="import-cost.js?v=20261219-3"></script>
+  <script src="novo.js?v=20261219-3"></script>
 </body>
 </html>
