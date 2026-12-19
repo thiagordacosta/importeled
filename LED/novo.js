@@ -48,6 +48,74 @@
   const modelName = pitch => 'P' + pitch.toLocaleString('pt-BR');
   let index, quotes;
 
+  function parsePair(text) {
+    const match = String(text || '').toLowerCase().match(/(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)/);
+    if (!match) return null;
+    const width = Number(match[1].replace(',', '.'));
+    const height = Number(match[2].replace(',', '.'));
+    return width > 0 && height > 0 ? {width, height} : null;
+  }
+
+  function requestedDimensions(value) {
+    const text = String(value ?? '').trim().toLowerCase();
+    const match = text.match(/^(\d+(?:[.,]\d+)?)\s*(?:m|metros?)?\s*(?:x|×|\*|por)\s*(\d+(?:[.,]\d+)?)\s*(?:m|metros?)?$/);
+    if (!match) return null;
+    const width = Number(match[1].replace(',', '.'));
+    const height = Number(match[2].replace(',', '.'));
+    return width > 0 && height > 0 ? {width, height} : null;
+  }
+
+  function cabinetSize(model, family) {
+    // Estudos de indoor fixo usam gabinete 640 × 480 mm, inclusive quando a tabela traz outro.
+    if (family === 'indoor_fixed_front') return {width: 0.64, height: 0.48};
+    const listed = parsePair(model.cabinet_mm);
+    if (listed) return {width: listed.width / 1000, height: listed.height / 1000};
+    if (String(family).startsWith('rental_')) return {width: 0.5, height: 1};
+    return {width: 1, height: 1};
+  }
+
+  function moduleSize(model, cabinet) {
+    const listed = parsePair(model.module_mm);
+    if (listed) return {width: listed.width / 1000, height: listed.height / 1000};
+    if (Math.abs(cabinet.width - 0.64) < 1e-9 || Math.abs(cabinet.width - 0.96) < 1e-9) return {width: 0.32, height: 0.16};
+    return {width: 0.25, height: 0.25};
+  }
+
+  // Tamanho real montado, como nos estudos:
+  // sobe para o próximo gabinete, salvo quando o que falta até a medida pedida
+  // cabe em meio módulo. Na altura, meio módulo ainda fica no gabinete de baixo
+  // (Up Garage: 2,00 m → 1,92 m). Na largura, meio módulo sobe
+  // (Lucas: 4,00 m → 4,48 m).
+  // Taxa FOB Shenzhen por operação, somada ao FOB do painel como nos estudos.
+  const FOB_FEE_USD = 225;
+
+  function cabinetCount(lengthM, cabinetM, moduleM, axis) {
+    const length = Math.round(lengthM * 1000);
+    const cabinet = Math.round(cabinetM * 1000);
+    const module = Math.round(moduleM * 1000);
+    const floor = Math.floor(length / cabinet);
+    const remainder = length - floor * cabinet;
+    if (remainder === 0) return Math.max(1, floor);
+    const half = module / 2;
+    const keepLower = floor >= 1 && (axis === 'height' ? remainder <= half : remainder < half);
+    return keepLower ? floor : floor + 1;
+  }
+
+  function realPanel(dimensions, model, family) {
+    if (!dimensions) return null;
+    const cabinet = cabinetSize(model, family);
+    const module = moduleSize(model, cabinet);
+    const columns = cabinetCount(dimensions.width, cabinet.width, module.width, 'width');
+    const rows = cabinetCount(dimensions.height, cabinet.height, module.height, 'height');
+    const width = Math.round(columns * cabinet.width * 1000) / 1000;
+    const height = Math.round(rows * cabinet.height * 1000) / 1000;
+    return {width, height, columns, rows, area: Math.round(width * height * 1e6) / 1e6, cabinet};
+  }
+
+  function meters(value) {
+    return value.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 3});
+  }
+
   function installationLabel(lead, quote, seriesName) {
     const details = [/^sim/i.test(lead.installation) ? 'Instalação fixa' : 'Instalação móvel',
       quote.application === 'indoor' ? 'Ambiente interno' : 'Ambiente externo'];
@@ -62,7 +130,10 @@
     return details.join(' · ');
   }
 
-  function configure(lead, table, environment) {
+  function configure(lead, table, environment, area, dimensions) {
+    if (!/^(sim|n[aã]o)/i.test(lead.installation) || !lead.purpose.trim()) {
+      throw new Error('Faltam informações técnicas no formulário. Fale com nosso time para concluir a estimativa.');
+    }
     const rental = /^n[aã]o/i.test(lead.installation) || /alugar|publicidade/i.test(lead.purpose);
     const family = rental ? 'rental_' + environment : environment + '_fixed_front';
     if (!table[family]) throw new Error('Ainda não há preços para painéis fixos de ambiente externo.');
@@ -86,8 +157,11 @@
       quotes = pitches.map(pixelPitch => {
         const model = models.filter(row => row.pitch === pixelPitch)
           .sort((a,b) => a.usd_per_m2 - b.usd_per_m2)[0];
-        const quote = pricing.estimate({...lead, pixelPitch}, {[family]: [model]});
-        return {...quote, model};
+        const built = realPanel(dimensions, model, family);
+        const usedArea = built ? built.area : area;
+        const {total, perM2} = ImporteLEDImportCost.calculate(usedArea * model.usd_per_m2 + FOB_FEE_USD, usedArea);
+        return {application: environment, family, pitch: pixelPitch, area: usedArea, width: built?.width, height: built?.height,
+          columns: built?.columns, rows: built?.rows, model, total, perM2};
       });
       const chosen = pitch ? closest(quotes, pitch) : quotes[Math.floor(quotes.length / 2)];
       byId('pitch-note').textContent = !pitch ? 'Pitch não informado. Selecione uma opção acima.'
@@ -107,13 +181,13 @@
 
   function renderPitches(initialIndex) {
     strip.replaceChildren();
-    quotes.forEach(({pitch, area, total}, i) => {
+    quotes.forEach(({pitch, perM2}, i) => {
       const button = document.createElement('button');
       const price = document.createElement('small');
       const prefix = document.createElement('span');
       prefix.className = 'prefix';
       prefix.textContent = 'A partir de ';
-      price.append(prefix, currency.format(total / area) + '/m²');
+      price.append(prefix, currency.format(perM2) + '/m²');
       button.append(modelName(pitch), price);
       button.onclick = () => selectPitch(i);
       strip.append(button);
@@ -133,21 +207,24 @@
     });
     byId('prev').disabled = index === 0;
     byId('next').disabled = index === quotes.length - 1;
-    const {area, total, model} = quotes[index];
+    const {area, total, perM2, model, width, height} = quotes[index];
     panelPreview.setModel(model, quotes[index].family);
     byId('series-note').textContent = [model.lamp, model.technology,
       model.refresh_hz && model.refresh_hz.toLocaleString('pt-BR') + ' Hz',
       model.cabinet_mm && 'Gabinete ' + model.cabinet_mm.replace('x', ' × ') + ' mm'
     ].filter(Boolean).join(' · ');
-    byId('price').textContent = currency.format(total / area);
+    byId('price').textContent = currency.format(perM2);
     const amount = document.createElement('strong');
     amount.textContent = currency.format(total);
-    byId('total').replaceChildren('Total estimado para ' + area.toLocaleString('pt-BR') + ' m² · ', amount);
+    const size = width && height
+      ? meters(width) + ' × ' + meters(height) + ' m (' + area.toLocaleString('pt-BR', {maximumFractionDigits: 6}) + ' m²)'
+      : area.toLocaleString('pt-BR', {maximumFractionDigits: 6}) + ' m²';
+    byId('total').replaceChildren('Total estimado para ' + size + ' · ', amount);
     const message = [
       'Olá, ImporteLED! Gostaria de confirmar esta cotação atualizada.',
       byId('installation').textContent,
       modelName(model.pitch) + ' · ' + byId('series-note').textContent,
-      currency.format(total / area) + '/m²',
+      currency.format(perM2) + '/m²',
       byId('total').textContent
     ].join('\n');
     byId('whatsapp').href = 'https://wa.me/5551980295513?text=' + encodeURIComponent(message);
@@ -192,7 +269,7 @@
         status.textContent = 'Não foi possível identificar o ambiente no formulário.';
         return;
       }
-      configure(lead, await loadPrices(environment), environment);
+      configure(lead, await loadPrices(environment), environment, area, requestedDimensions(lead.area));
       byId('lookup').hidden = true;
       byId('estimate').hidden = false;
       byId('price').parentElement.focus();
