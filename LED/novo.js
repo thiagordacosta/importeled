@@ -229,9 +229,7 @@
       ? meters(width) + ' × ' + meters(height) + ' m (' + area.toLocaleString('pt-BR', {maximumFractionDigits: 6}) + ' m²)'
       : area.toLocaleString('pt-BR', {maximumFractionDigits: 6}) + ' m² informados';
     byId('total').replaceChildren('Importação estimada para ' + size + ' · ', amount);
-    const {consultingBrl, investment, installments} = selected;
-    byId('commercial').textContent = 'Consultoria à parte: ' + currency.format(consultingBrl)
-      + ' · Investimento total: ' + currency.format(investment);
+    const {installments} = selected;
     const labels = ['Entrada (25%)', 'Antes do embarque (25%)', 'Na chegada (50%)'];
     byId('payments').replaceChildren(...installments.map((value, i) => {
       const row = document.createElement('div');
@@ -248,8 +246,7 @@
       byId('installation').textContent,
       modelName(model.pitch) + ' · ' + byId('series-note').textContent,
       currency.format(perM2) + '/m²',
-      byId('total').textContent,
-      byId('commercial').textContent
+      byId('total').textContent
     ].join('\n');
     byId('whatsapp').href = 'https://wa.me/5551980295513?text=' + encodeURIComponent(message);
   }
@@ -318,7 +315,6 @@
     byId('total').textContent = '';
     byId('terms').open = false;
     byId('payments').replaceChildren();
-    byId('commercial').textContent = '';
     byId('email').select();
   });
 })();
