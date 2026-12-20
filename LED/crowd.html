@@ -252,7 +252,6 @@ footer .wrap{gap:16px;flex-wrap:wrap}
 </main>
 <footer><div class="wrap"><a href="../">ImporteLED</a><a href="../politica-privacidade.html">Política de privacidade</a></div></footer>
 <dialog id="viewer" aria-label="Imagem ampliada"><button class="close" aria-label="Fechar">×</button><img alt=""><p>Imagem ilustrativa</p></dialog>
-<dialog id="contact" aria-labelledby="contact-title"><button class="close" aria-label="Fechar">×</button><h2 id="contact-title">Participar da compra coletiva</h2><p id="summary"></p><p>Envie a mensagem no WhatsApp para comunicar seu interesse à ImporteLED. O valor final depende do volume e do câmbio.</p><a id="send" class="cta" target="_blank" rel="noopener noreferrer">Continuar no WhatsApp ↗</a></dialog>
 <dialog id="sharing" aria-labelledby="share-title"><button class="close" aria-label="Fechar">×</button><h2 id="share-title">Compartilhar campanha</h2><input id="link" readonly aria-label="Link da campanha"><button class="cta" id="copy">Copiar link</button></dialog>
 <script>
 const get = id => document.getElementById(id);
@@ -337,11 +336,8 @@ get('plus').onclick = () => { area.stepUp(); update(); };
 update();
 get('offer').onsubmit = event => {
   event.preventDefault();
-  const size = area.valueAsNumber + ' m²';
-  get('summary').textContent = 'P2 Indoor Fixo · ' + size + ' · Importação estimada em ' + get('total').textContent + '.';
-  get('send').href = 'https://wa.me/5551980295513?text=' + encodeURIComponent(
-    'Olá, ImporteLED! Tenho interesse em aproximadamente ' + size + ' de painel de LED P2 Indoor Fixo a ' + money(unit) + '/m² na compra coletiva. Gostaria de receber a proposta e os prazos.');
-  get('contact').showModal();
+  window.location.href = 'https://wa.me/5551980295513?text=' + encodeURIComponent(
+    'Olá, ImporteLED! Tenho interesse em participar da compra coletiva de painéis de LED P2 Indoor Fixo.');
 };
 </script>
 </body>
