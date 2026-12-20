@@ -45,7 +45,6 @@
     #pitches small { display: block; font-size: 12px; margin-top: 4px; }
     #pitches button:hover { background: #f2f6ff; }
     #pitches [aria-pressed="true"] { color: #155ddd; border-color: currentColor; font-weight: 700; }
-    #pitch-note:not(:empty) { padding: 0 8px 10px; font-size: 14px; }
     @media(max-width: 1100px) {
       #pitches { grid-template-columns: repeat(5, minmax(0, 1fr)); }
       #pitches button { grid-column: calc(3 + var(--offset)); }
@@ -70,6 +69,17 @@
     #series button:disabled { opacity: .4; cursor: default; }
     #series button:enabled:hover { border-color: #155ddd; }
     #series button[aria-pressed="true"] { background: #155ddd; border-color: #155ddd; color: white; }
+    #cabinet-picker { margin: 14px auto 0; }
+    #cabinet-title { color: #455978; font-size: 13px; font-weight: 600; }
+    #cabinets { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 7px auto 0; max-width: 620px; }
+    #cabinets button { display: flex; align-items: center; justify-content: center; gap: 8px;
+      min-width: 136px; min-height: 44px; padding: 8px 10px; font-size: 14px; font-weight: 600;
+      background: white; color: #455978; border: 1px solid #ccd6e7; border-radius: 10px; }
+    #cabinets button:hover { border-color: #155ddd; }
+    #cabinets button[aria-pressed="true"] { color: #155ddd; background: #edf4ff;
+      border-color: #155ddd; box-shadow: inset 0 0 0 1px #155ddd; }
+    #cabinets button::before { content: ""; box-sizing: border-box; width: var(--w); height: var(--h);
+      border: 1.5px solid currentColor; border-radius: 2px; background: #155ddd0d; }
     #series-picker p { margin-top: 8px; font-size: 14px; }
     #terms { max-width: 420px; margin: 12px auto; text-align: left; font-size: 14px; color: #455978; }
     #terms summary { text-align: center; color: #155ddd; cursor: pointer; }
@@ -113,10 +123,13 @@
           <div id="pitches"></div>
           <button class="arrow" id="next" aria-label="Próximo pitch">›</button>
         </div>
-        <p id="pitch-note"></p>
       </div>
       <div id="series-picker" hidden>
         <div id="series" role="group" aria-label="Série do painel">
+        </div>
+        <div id="cabinet-picker" hidden>
+          <span id="cabinet-title">Gabinete (mm)</span>
+          <div id="cabinets" role="group" aria-labelledby="cabinet-title"></div>
         </div>
         <p id="series-note"></p>
       </div>
@@ -146,8 +159,8 @@
   <script src="background.js"></script>
   <script src="expert-pricing.js"></script>
   <script src="calc-config.js"></script>
-  <script src="panel-preview.js?v=20261218-3"></script>
+  <script src="panel-preview.js?v=20261219-7"></script>
   <script src="import-cost.js?v=20261219-3"></script>
-  <script src="novo.js?v=20261219-6"></script>
+  <script src="novo.js?v=20261219-12"></script>
 </body>
 </html>

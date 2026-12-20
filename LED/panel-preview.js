@@ -26,12 +26,11 @@ const panelPreview = (() => {
   };
   return {
     reset() { rotate(-25); },
-    setModel(model, family) {
+    setModel(model, family, cabinet) {
       const rental = family.startsWith('rental_');
       stage.dataset.type = rental ? 'rental' : 'fixed';
       stage.setAttribute('aria-label', rental ? 'Rotação do módulo Rental' : 'Rotação do módulo fixo');
-      const dimensions = model.module_mm?.split('x').map(Number);
-      style.setProperty('--ratio', dimensions ? dimensions[0] / dimensions[1] : 1);
+      style.setProperty('--ratio', cabinet.width / cabinet.height);
       style.setProperty('--dot', Math.max(2, model.pitch * 1.15) + 'px');
     }
   };

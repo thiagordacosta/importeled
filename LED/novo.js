@@ -69,6 +69,7 @@
     const listed = parsePair(model.cabinet_mm);
     if (listed) return {width: listed.width / 1000, height: listed.height / 1000};
     if (model.series === 'HK') return {width: 0.64, height: 0.48};
+    if (model.series === 'D') return {width: 0.5, height: 0.5};
     if (String(family).startsWith('rental_')) return {width: 0.5, height: 1};
     return {width: 1, height: 1};
   }
@@ -183,10 +184,6 @@
       : quotes[Math.floor(quotes.length / 2)];
     byId('series-picker').hidden = false;
     renderPitches(quotes.indexOf(chosen));
-    if (!requested) byId('pitch-note').textContent = 'Pitch não informado. Selecione uma opção acima.';
-    else if (chosen.pitch !== requested) {
-      byId('pitch-note').textContent = 'Opção mais próxima de ' + modelName(requested) + ' · ' + modelName(chosen.pitch);
-    }
   }
 
   function renderPitches(initialIndex) {
@@ -205,12 +202,36 @@
     selectPitch(initialIndex);
   }
 
-  function selectPitch(i, seriesName) {
+  function renderCabinets(options, model) {
+    const sizes = [...new Set(options.filter(q => q.model.series === model.series)
+      .map(q => q.model.cabinet_mm).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'en', {numeric: true}));
+    const group = byId('cabinets');
+    byId('cabinet-picker').hidden = sizes.length < 2;
+    group.replaceChildren();
+    if (sizes.length < 2) return;
+    for (const size of sizes) {
+      const {width, height} = parsePair(size);
+      const scale = 20 / Math.max(width, height);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.value = size;
+      button.textContent = width + ' × ' + height;
+      button.style.setProperty('--w', width * scale + 'px');
+      button.style.setProperty('--h', height * scale + 'px');
+      button.onclick = () => selectPitch(index, model.series, size);
+      group.append(button);
+    }
+  }
+
+  function selectPitch(i, seriesName, cabinetMm) {
     if (!quotes?.[i]) return;
     index = i;
     Array.from(strip.children).forEach((button, n) => {
       const offset = n - index;
       button.hidden = Math.abs(offset) > 3;
+      if (offset !== 0 && button.getAttribute('aria-pressed') === 'true') {
+        button.querySelector('small').lastChild.textContent = currency.format(quotes[n].perM2) + '/m²';
+      }
       button.className = Math.abs(offset) === 3 ? 'far' : Math.abs(offset) === 2 ? 'outer' : '';
       button.style.setProperty('--offset', offset);
       button.setAttribute('aria-pressed', String(offset === 0));
@@ -218,21 +239,27 @@
     byId('prev').disabled = index === 0;
     byId('next').disabled = index === quotes.length - 1;
     const {options} = quotes[index];
-    const selected = options.find(q => q.model.series === seriesName) ?? options[0];
+    // A primeira opção compatível tem o menor custo nacionalizado por m².
+    const selected = options.find(q => q.model.series === seriesName &&
+      (!cabinetMm || q.model.cabinet_mm === cabinetMm)) ?? options[0];
     const {area, total, perM2, model, width, height} = selected;
-    byId('pitch-note').textContent = '';
+    strip.children[index].querySelector('small').lastChild.textContent = currency.format(perM2) + '/m²';
     for (const button of byId('series').children) {
       button.disabled = !options.some(q => q.model.series === button.value);
       button.setAttribute('aria-pressed', String(button.value === model.series));
       button.title = button.disabled ? 'Indisponível neste pitch' : 'Série ' + button.value;
     }
+    if (!cabinetMm) renderCabinets(options, model);
+    for (const button of byId('cabinets').children) {
+      button.setAttribute('aria-pressed', String(button.value === model.cabinet_mm));
+    }
     byId('installation').textContent = selected.label;
-    panelPreview.setModel(model, selected.family);
-    const cabinet = cabinetSize(model, selected.family);
+    const cabinet = selected.cabinet ?? cabinetSize(model, selected.family);
+    panelPreview.setModel(model, selected.family, cabinet);
     const cabinetSizeText = [cabinet.width, cabinet.height].map(m => Math.round(m * 1000)).join(' × ');
     byId('series-note').textContent = [model.lamp, model.technology,
       model.refresh_hz && model.refresh_hz.toLocaleString('pt-BR') + ' Hz',
-       'Gabinete ' + cabinetSizeText + ' mm' + (model.cabinet_mm ? '' : ' (estimado)')
+      'Gabinete ' + cabinetSizeText + ' mm' + (model.cabinet_mm || model.series === 'D' ? '' : ' (estimado)')
     ].filter(Boolean).join(' · ');
     byId('price').textContent = currency.format(perM2);
     const amount = document.createElement('strong');
@@ -292,7 +319,9 @@
       }
       const area = pricing.area(lead.area);
       if (!area || area < 6) {
-        if (!area) showConsultant('Olá, ImporteLED! Preciso de ajuda para confirmar as medidas do painel e receber uma cotação.');
+        showConsultant(area
+          ? 'Olá, ImporteLED! Meu projeto tem menos de 6 m². Quais opções estão disponíveis?'
+          : 'Olá, ImporteLED! Preciso de ajuda para confirmar as medidas do painel e receber uma cotação.');
         status.textContent = area ? 'A área mínima do painel é de 6 m².' : 'Não foi possível identificar a área no formulário.';
         return;
       }
@@ -321,9 +350,9 @@
     byId('installation').textContent = '';
     byId('whatsapp').removeAttribute('href');
     byId('series').replaceChildren();
+    byId('cabinets').replaceChildren();
     quotes = index = undefined;
     strip.replaceChildren();
-    byId('pitch-note').textContent = '';
     byId('total').textContent = '';
     byId('terms').open = false;
     byId('payments').replaceChildren();
