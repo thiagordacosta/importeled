@@ -20,7 +20,7 @@
     if (!rows.length) return null;
     const cells=rows[rows.length-1].c || [];
     const value=i=>String(cells[i]?.v ?? '');
-    return {application:value(0),distanceIn:value(1),distanceOut:value(2),installation:value(3),purpose:value(4),area:value(5)};
+    return {application:value(0),distanceIn:value(1),distanceOut:value(2),installation:value(3).trim(),purpose:value(4),area:value(5)};
   }
   const byId = id => document.getElementById(id);
   const strip = byId('pitches');
@@ -137,10 +137,10 @@
   }
 
   function configure(lead, table, environment, area, dimensions) {
-    if (!/^(sim|n[aã]o)/i.test(lead.installation) || !lead.purpose.trim()) {
+    if (!/^(sim|n[aã]o)/i.test(lead.installation)) {
       throw new Error('Faltam informações técnicas no formulário. Fale com nosso time para concluir a estimativa.');
     }
-    const rental = /^n[aã]o/i.test(lead.installation) || /alugar|publicidade/i.test(lead.purpose);
+    const rental = /^n[aã]o/i.test(lead.installation);
     const family = rental ? 'rental_' + environment : environment + '_fixed_front';
     if (!table[family]?.length) {
       if (family === 'outdoor_fixed_front') {
