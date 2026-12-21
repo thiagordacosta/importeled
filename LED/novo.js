@@ -269,7 +269,7 @@
       : area.toLocaleString('pt-BR', {maximumFractionDigits: 6}) + ' m² informados';
     byId('total').replaceChildren('Importação estimada para ' + size + ' · ', amount);
     const {installments} = selected;
-    const labels = ['Entrada (25%)', 'Embarque (25%)', 'Na chegada (50%)'];
+    const labels = ['25% na entrada', '25% em 30 dias', '50% em 90 dias'];
     byId('payments').replaceChildren(...installments.map((value, i) => {
       const row = document.createElement('div');
       row.className = 'payment';
