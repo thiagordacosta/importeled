@@ -65,6 +65,18 @@
         background: var(--surface);
       }
 
+      #analytics-settings {
+        cursor: pointer;
+        border: 1px solid #155bea;
+        border-radius: 7px;
+        padding: 10px 16px;
+        font: 600 14px system-ui;
+        color: #155bea;
+        background: white;
+        min-height: 42px;
+      }
+      #analytics-settings:hover { background: #edf4ff; }
+
       .back {
         display: inline-flex;
         margin-bottom: 28px;
@@ -76,7 +88,7 @@
     <main>
       <a class="back" href="index.html">Voltar para o site</a>
       <h1>Política de Privacidade</h1>
-      <p>Última atualização: 22 de dezembro de 2026.</p>
+      <p>Última atualização: 23 de dezembro de 2026.</p>
 
       <div class="card">
         <p>
@@ -110,9 +122,10 @@
 
         <h2 id="analytics">Google Analytics</h2>
         <p>
-          Com sua autorização, usamos o Google Analytics para medir visitas e entender como as páginas são usadas.
-          O Google recebe informações de navegação e do dispositivo e pode gravar cookies para distinguir visitas.
-          Guardamos sua escolha neste navegador. Você pode alterá-la a qualquer momento pelo botão abaixo.
+          Usamos o Google Analytics para medir visitas e entender como as páginas são usadas.
+          Por padrão, o Google recebe informações de navegação e do dispositivo sem usar cookies de análise.
+          Se você já aceitou esses cookies neste navegador, eles podem ser usados para distinguir visitas.
+          Se você recusou, o Google Analytics permanece desativado. Use o botão abaixo para mudar sua preferência neste navegador.
         </p>
         <button type="button" id="analytics-settings" hidden>Preferências do Google Analytics</button>
 
