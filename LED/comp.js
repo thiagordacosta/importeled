@@ -1,0 +1,264 @@
+(() => {
+  'use strict';
+  const id = key => document.getElementById(key);
+  const words = {
+    portal:'供应商平台', title:'LED 显示屏项目',
+    intro:'查看屏幕规格，以美元提交出厂报价。',
+    search:'搜索项目编号或点间距',
+    all:'可报价', indoor:'室内', outdoor:'户外',
+    unknown:'未指定', pending:'尺寸待确认',
+    mount:'全部安装方式', fixed:'固定安装', mobile:'移动安装',
+    order:'项目排序', recent:'项目编号 ↓', largest:'面积从大到小', smallest:'面积从小到大',
+    updated:'数据日期', noData:'无法加载项目，请刷新页面。',
+    empty:'没有匹配的项目，请更改筛选条件。',
+    more:'加载更多项目', dimensions:'宽 × 高',
+    area:'面积', missing:'尺寸待确认', waiting:'确认尺寸后即可报价。',
+    pitches:'可选点间距', installation:'安装方式',
+    bid:'提交报价', close:'关闭', company:'公司名称', email:'联系邮箱',
+    pitch:'报价点间距', days:'生产周期（天）', price:'出厂单价（美元/平方米）',
+    total:'预估总价', notes:'型号、箱体尺寸及备注（选填）',
+    notice:'报价和联系方式将通过 FormSubmit 发送给 ImporteLED，不会自动生成订单。',
+    send:'发送报价', sending:'发送中…', sent:'报价已提交给 ImporteLED。',
+    error:'无法确认提交结果。请检查网络或通过电子邮件发送报价。',
+    fallback:'打开邮件草稿', privacy:'隐私政策（葡萄牙语）'
+  };
+  const t = key => words[key];
+  const recipient = 'thiago@caring.com.br';
+  const {projects = [], date} = window.compProjects || {};
+  const form = id('quote');
+  const dialog = id('bid');
+  const currency = new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const number = value => Number(value.toFixed(6));
+  const area = p => p.width ? number(p.width*p.height) : p.area;
+  const size = p => p.width + ' 米 × ' + p.height + ' 米';
+  const pitches = p => p.pitches.map(v=>'P'+v).join(' / ') || t('unknown');
+  let filter = 'all', limit = 12, current, sending = false;
+
+  // Scale both axes together. The LED artwork illustrates aspect ratio only.
+  function draw(canvas,p) {
+    const scale = Math.min(257/p.width,116/p.height);
+    const w = p.width*scale, h = p.height*scale, x = (302-w)/2, y = (150-h)/2;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(2,2);
+    ctx.translate(x,y);
+    ctx.fillStyle='#101e38';
+    ctx.shadowColor='#0e234347';ctx.shadowBlur=16;ctx.shadowOffsetY=8;
+    ctx.fillRect(-4,-4,w+8,h+9);
+    ctx.shadowColor='transparent';
+    ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
+    const gradient=ctx.createLinearGradient(0,0,w,h);
+    const colors = p.env==='outdoor' ? ['#031f64','#0770bd','#04c2bf','#072868'] : ['#06135b','#094fe0','#6837e1','#1d0b60'];
+    colors.forEach((color,i)=>gradient.addColorStop(i/3,color));
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
+    ctx.globalCompositeOperation='lighter';
+    for(let j=0;j<68;j++){
+      const k=j/67;
+      ctx.beginPath();ctx.moveTo(0,h*(.15+k*.65));
+      ctx.bezierCurveTo(.38*w,h*(1.4-k),.6*w,h*(-.48+1.6*k),w,h*(.35+.39*k));
+      ctx.strokeStyle=j%6===0?'#91f3ff52':'#43baff23';ctx.lineWidth=.9;ctx.stroke();
+    }
+    ctx.globalCompositeOperation='source-over';ctx.fillStyle='#06174670';
+    for(let a=0;a<w;a+=3)ctx.fillRect(a,0,.5,h);
+    for(let b=0;b<h;b+=3)ctx.fillRect(0,b,w,.5);
+    ctx.restore();
+    ctx.strokeStyle='#7890af';ctx.fillStyle='#1a406d';ctx.lineWidth=.9;
+    ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    function measure(len,label){
+      const gap=ctx.measureText(label).width/2+5;
+      ctx.beginPath();
+      for(const end of [0,len]){ctx.moveTo(end,-4);ctx.lineTo(end,4);
+        if(len>gap*2){ctx.moveTo(end,0);ctx.lineTo(len/2+(end===0?-gap:gap),0)}}
+      if(len>gap*2)ctx.stroke();
+      ctx.fillText(label,len/2,0);
+    }
+    ctx.save();ctx.translate(0,h+21);measure(w,p.width+' 米');ctx.restore();
+    ctx.translate(w+21,h);ctx.rotate(-Math.PI/2);measure(h,p.height+' 米');
+  }
+
+  function card(p) {
+    const el = document.createElement('article');
+    el.innerHTML = `
+      <div class="card-top"><h3>${p.id}</h3><span class="badge ${p.env}"><svg aria-hidden="true"><use href="#${p.env==='outdoor'?'sun':'house'}"/></svg>${t(p.env)}</span></div>
+      <div class="drawing">${p.width?'<canvas width="680" height="356" aria-hidden="true"></canvas>':t('missing')}</div>
+      <div class="content">
+        <div class="size"><span>${p.width?size(p):t('missing')}</span><small>${area(p)?area(p)+' 平方米':''}</small></div>
+        <dl><div><dt>${t('pitches')}</dt><dd>${pitches(p)}</dd></div><div><dt>${t('installation')}</dt><dd>${t(p.installation)}</dd></div></dl>
+        ${p.width?'<button type="button" class="primary">'+t('bid')+'<svg aria-hidden="true"><use href="#arrow"/></svg></button>':'<p class="hint">'+t('waiting')+'</p>'}
+      </div>`;
+    if(p.width) {
+      el.querySelector('.size').setAttribute('aria-label',t('dimensions')+' '+size(p)+', '+t('area')+' '+area(p)+' 平方米');
+      draw(el.querySelector('canvas'),p);
+      el.querySelector('button').onclick=()=>openBid(p);
+    }
+    return el;
+  }
+
+  const matches = (p,key) => key==='pending' ? !p.width : !!p.width && (key==='all'||key===p.env);
+  function render(append=false) {
+    const search=id('query').value.trim().toLowerCase();
+    const rows=projects.filter(p=>matches(p,filter) && (!id('mount').value||id('mount').value===p.installation)
+      && (p.id+' '+pitches(p)).toLowerCase().includes(search));
+    const sort=id('order').value;
+    if(sort!=='recent') rows.sort((a,b)=>((area(a)||0)-(area(b)||0))*(sort==='largest'?-1:1));
+    const grid=id('projects');
+    if(!append) {grid.replaceChildren();limit=12;}
+    else limit+=12;
+    for(const p of rows.slice(grid.childElementCount,limit))grid.append(card(p));
+    id('more').hidden=limit>=rows.length;
+    id('empty').hidden=rows.length>0;
+    id('empty').textContent=t(projects.length?'empty':'noData');
+    id('count').textContent='共 '+rows.length+' 个项目，已显示 '+grid.childElementCount+' 个';
+    for(const button of id('tabs').children)button.setAttribute('aria-pressed',button.value===filter);
+  }
+  function setup(){
+    for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
+    id('query').placeholder=t('search');
+    id('query').setAttribute('aria-label',t('search'));
+    id('close').setAttribute('aria-label',t('close'));
+    id('more').textContent=t('more');
+    id('date').textContent=date?t('updated')+'：'+new Date(date+'T00:00:00').toLocaleDateString('zh-CN',{dateStyle:'long'}):'';
+    for(const [key,values] of [['mount',['','fixed','mobile']],['order',['recent','largest','smallest']]]){
+      const select=id(key), value=select.value;
+      select.setAttribute('aria-label',t(key));
+      select.replaceChildren(...values.map(v=>new Option(t(v||key),v)));
+      if(value)select.value=value;
+    }
+    id('tabs').replaceChildren();
+    for(const key of ['all','indoor','outdoor','pending']){
+      const button=document.createElement('button');
+      button.value=key;
+      button.innerHTML=t(key)+'<span>'+projects.filter(p=>matches(p,key)).length+'</span>';
+      button.onclick=()=>{filter=key;render()};
+      id('tabs').append(button);
+    }
+    render();
+  }
+  async function sendRequest(subject,details){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),15000);
+    try{
+      const response=await fetch('https://formsubmit.co/ajax/'+recipient,{
+        method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body:JSON.stringify({_subject:subject,_template:'table',...details}),signal:controller.signal
+      });
+      if(!response.ok || String((await response.json()).success)!=='true')throw Error('Unconfirmed');
+    }finally{
+      clearTimeout(timer);
+    }
+  }
+  function draftLink(subject,details){
+      const body=Object.entries(details).map(([k,v])=>k+'：'+v).join('\n');
+      return 'mailto:'+recipient+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  }
+
+  const subscribe=id('subscribe');
+  const email=subscribe.elements.email;
+  const submit=subscribe.querySelector('button');
+  const result=id('subscription-result');
+  const draft=id('subscribe-fallback');
+  function resetSubscription(){
+    email.setCustomValidity('');
+    result.textContent='';
+    draft.hidden=true;
+    draft.removeAttribute('href');
+    id('subscribe-another').hidden=true;
+  }
+  email.oninvalid=()=>email.setCustomValidity('请输入有效的工作邮箱地址。');
+  email.oninput=resetSubscription;
+  id('subscribe-another').onclick=()=>{
+    resetSubscription();
+    subscribe.hidden=false;
+    email.focus();
+  };
+  subscribe.onsubmit=async event=>{
+    event.preventDefault();
+    if(submit.disabled || subscribe.hidden || !subscribe.reportValidity())return;
+    resetSubscription();
+    const subject='ImporteLED | 新项目通知订阅申请';
+    const details={'工作邮箱':email.value.trim(),'申请内容':'我希望通过电子邮件接收新的 LED 显示屏询价通知。'};
+    submit.disabled=true;
+    email.readOnly=true;
+    submit.textContent='提交中…';
+    try{
+      await sendRequest(subject,details);
+      result.dataset.error='false';
+      result.textContent='订阅申请已提交，等待 ImporteLED 团队确认。';
+      subscribe.reset();
+      subscribe.hidden=true;
+      id('subscribe-another').hidden=false;
+    }catch{
+      result.dataset.error='true';
+      result.textContent='暂时无法确认申请是否提交成功。请重试或通过邮件申请。';
+      draft.href=draftLink(subject,details);
+      draft.hidden=false;
+    }finally{
+      submit.disabled=false;
+      email.readOnly=false;
+      submit.textContent='申请订阅';
+    }
+  };
+
+  function openBid(p){
+    current=p;
+    form.reset();form.hidden=false;
+    for(const field of form.querySelectorAll('input'))field.setCustomValidity('');
+    id('spec').textContent=[p.id,size(p),area(p)+' 平方米',pitches(p)].join(' · ');
+    id('send').textContent=t('send');
+    id('feedback').textContent='';
+    id('fallback').hidden=true;
+    id('fallback').removeAttribute('href');
+    id('total').textContent='—';
+    dialog.showModal();
+  }
+  const errors={
+    company:'请输入公司名称。',email:'请输入有效的电子邮箱地址。',pitch:'请填写报价点间距，例如 P2.5。',
+    days:'请输入 1 至 999 天之间的整数。',price:'请输入 0.01 至 1,000,000 美元之间的单价，最多保留两位小数。'
+  };
+  form.addEventListener('invalid',e=>e.target.setCustomValidity(errors[e.target.name]),true);
+  form.oninput=event=>{
+    event.target.setCustomValidity('');
+    const price=form.elements.price;
+    id('total').textContent=price.validity.valid?currency.format(price.valueAsNumber*area(current))+' 美元':'—';
+    id('fallback').hidden=true;
+    id('feedback').textContent='';
+  };
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(sending || !current?.width || !form.reportValidity())return;
+    const data=Object.fromEntries(new FormData(form));
+    const subject='ImporteLED | 出厂报价 | '+current.id;
+    const details={
+      '项目编号':current.id,'屏幕尺寸（宽 × 高）':size(current),'面积（平方米）':area(current),
+      '使用环境':t(current.env),'安装方式':t(current.installation),'可选点间距':pitches(current),'数据日期':date,
+      '公司名称':data.company.trim(),'联系邮箱':data.email,'报价点间距':data.pitch.trim(),
+      '生产周期（天）':data.days,'出厂单价（美元/平方米）':data.price,
+      '预估总价（美元）':(Number(data.price)*area(current)).toFixed(2),'备注':data.notes
+    };
+    sending=true;
+    id('send').textContent=t('sending');
+    id('fallback').hidden=true;
+    id('feedback').textContent='';
+    for(const field of form.elements)field.disabled=true;
+    id('close').disabled=true;
+    try{
+      await sendRequest(subject,details);
+      form.hidden=true;
+      id('feedback').textContent=t('sent');
+    }catch{
+      id('fallback').href=draftLink(subject,details);
+      id('fallback').hidden=false;
+      id('feedback').textContent=t('error');
+    }finally{
+      for(const field of form.elements)field.disabled=false;
+      id('close').disabled=false;
+      id('send').textContent=t('send');
+      sending=false;
+    }
+  };
+  dialog.oncancel=e=>{if(sending)e.preventDefault()};
+  id('close').onclick=()=>dialog.close();
+  id('query').oninput=()=>render();
+  id('mount').onchange=id('order').onchange=()=>render();
+  id('more').onclick=()=>render(true);
+  setup();
+})();
