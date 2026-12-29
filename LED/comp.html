@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>LED 显示屏项目 | ImporteLED</title>
-  <link rel="stylesheet" href="comp.css?v=20261229-3">
+  <link rel="stylesheet" href="comp.css?v=20261229-4">
   <script defer src="../assets/analytics.js"></script>
   <script defer src="data/comp-projects.js"></script>
-  <script defer src="comp.js?v=20261229-4"></script>
+  <script defer src="comp.js?v=20261229-5"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -40,7 +40,12 @@
         <button class="primary" type="submit">申请订阅</button>
       </form>
       <div id="subscription-result" role="status"></div>
-      <button id="subscribe-fallback" form="subscribe" type="submit">或使用邮箱应用申请订阅</button>
+      <div class="mail-options" id="subscribe-options">
+    <button id="subscribe-fallback" form="subscribe" type="submit">使用邮箱应用</button>
+    <button type="submit" form="subscribe" value="copy">复制邮件内容</button>
+    <div role="status"></div>
+    <textarea readonly hidden rows="5" aria-label="邮件内容"></textarea>
+  </div>
       <button id="subscribe-another" type="button" hidden>使用其他邮箱</button>
       <div class="hint">在线申请将通过 FormSubmit 发送至 ImporteLED。可随时<a href="mailto:thiago@importeled.club?subject=取消新项目通知订阅">申请退订</a>。</div>
     </section>
@@ -77,7 +82,13 @@
     <button class="primary" id="send" type="submit"></button>
   </form>
   <p id="feedback" role="status"></p>
-  <button id="fallback" form="quote" type="submit">或使用邮箱应用提交报价</button>
+  <button type="button" class="secondary" id="new-quote" hidden>重新报价</button>
+  <div class="mail-options" id="quote-options">
+    <button id="fallback" form="quote" type="submit">使用邮箱应用</button>
+    <button type="submit" form="quote" value="copy">复制邮件内容</button>
+    <div role="status"></div>
+    <textarea readonly hidden rows="5" aria-label="邮件内容"></textarea>
+  </div>
 </dialog>
 </body>
 </html>
