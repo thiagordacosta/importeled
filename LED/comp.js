@@ -3,7 +3,7 @@
   const id = key => document.getElementById(key);
   const words = {
     portal:'供应商平台', title:'LED 显示屏项目',
-    intro:'查看屏幕规格，以美元提交出厂报价。',
+    intro:'查看屏幕规格，提交出厂单价（RMB/m²）。',
     search:'搜索项目编号或点间距',
     all:'可报价', indoor:'室内', outdoor:'户外',
     unknown:'未指定', pending:'尺寸待确认',
@@ -15,8 +15,8 @@
     area:'面积', missing:'尺寸待确认', waiting:'确认尺寸后即可报价。',
     pitches:'可选点间距', installation:'安装方式',
     bid:'提交报价', close:'关闭', company:'公司名称', email:'联系邮箱',
-    pitch:'报价点间距', days:'生产周期（天）', price:'出厂单价（美元/平方米）',
-    total:'预估总价', notes:'型号、箱体尺寸及备注（选填）',
+    pitch:'报价点间距', days:'生产周期（天）', price:'出厂单价（RMB/m²）',
+    notes:'型号、箱体尺寸及备注（选填）',
     notice:'在线提交的报价和联系方式将通过 FormSubmit 发送给 ImporteLED，不会自动生成订单。',
     send:'发送报价', sending:'发送中…', sent:'报价已提交给 ImporteLED。',
     privacy:'隐私政策（葡萄牙语）'
@@ -26,7 +26,6 @@
   const {projects = [], date} = window.compProjects || {};
   const form = id('quote');
   const dialog = id('bid');
-  const currency = new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
   const number = value => Number(value.toFixed(6));
   const area = p => p.width ? number(p.width*p.height) : p.area;
   const size = p => p.width + ' 米 × ' + p.height + ' 米';
@@ -255,7 +254,6 @@
     id('send').textContent=t('send');
     id('feedback').textContent='';
     resetMail(form);
-    id('total').textContent='—';
     const bid=bids.get(p.id);
     if(bid)for(const [name,value] of Object.entries(bid.data))form.elements[name].value=value;
     updateBid();
@@ -263,7 +261,7 @@
   }
   const errors={
     company:'请输入公司名称。',email:'请输入有效的电子邮箱地址。',pitch:'请填写报价点间距，例如 P2.5。',
-    days:'请输入 1 至 999 天之间的整数。',price:'请输入 0.01 至 1,000,000 美元之间的单价，最多保留两位小数。'
+    days:'请输入 1 至 999 天之间的整数。',price:'请输入出厂单价（RMB/m²），范围为 0.01 至 1,000,000，最多保留两位小数。'
   };
   form.addEventListener('invalid',e=>e.target.setCustomValidity(errors[e.target.name]),true);
   function updateBid(){
@@ -275,8 +273,6 @@
     form.hidden=id('quote-options').hidden=!!bid?.sent;
     id('new-quote').hidden=!bid?.sent;
     id('feedback').textContent=bid?.message || '';
-    const price=form.elements.price;
-    id('total').textContent=price.value && price.validity.valid?currency.format(price.valueAsNumber*area(current))+' 美元':'—';
   }
   form.oninput=event=>{
     event.target.setCustomValidity('');
@@ -293,8 +289,8 @@
       '项目编号':current.id,'屏幕尺寸（宽 × 高）':size(current),'面积（平方米）':area(current),
       '使用环境':t(current.env),'安装方式':t(current.installation),'可选点间距':pitches(current),'数据日期':date,
       '公司名称':data.company.trim(),'联系邮箱':data.email,'报价点间距':data.pitch.trim(),
-      '生产周期（天）':data.days,'出厂单价（美元/平方米）':data.price,
-      '预估总价（美元）':(Number(data.price)*area(current)).toFixed(2),'备注':data.notes
+      '生产周期（天）':data.days,[t('price')]:data.price,
+      '备注':data.notes
     };
     const key=current.id;
     const pending=!!bids.get(key)?.pending;
