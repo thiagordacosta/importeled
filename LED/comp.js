@@ -17,13 +17,12 @@
     bid:'提交报价', close:'关闭', company:'公司名称', email:'联系邮箱',
     pitch:'报价点间距', days:'生产周期（天）', price:'出厂单价（美元/平方米）',
     total:'预估总价', notes:'型号、箱体尺寸及备注（选填）',
-    notice:'报价和联系方式将通过 FormSubmit 发送给 ImporteLED，不会自动生成订单。',
+    notice:'在线提交的报价和联系方式将通过 FormSubmit 发送给 ImporteLED，不会自动生成订单。',
     send:'发送报价', sending:'发送中…', sent:'报价已提交给 ImporteLED。',
-    error:'无法确认提交结果。请检查网络或通过电子邮件发送报价。',
-    fallback:'打开邮件草稿', privacy:'隐私政策（葡萄牙语）'
+    privacy:'隐私政策（葡萄牙语）'
   };
   const t = key => words[key];
-  const recipient = 'thiago@caring.com.br';
+  const bidRecipient = 'thiago@caring.com.br';
   const {projects = [], date} = window.compProjects || {};
   const form = id('quote');
   const dialog = id('bid');
@@ -133,25 +132,51 @@
     }
     render();
   }
-  async function sendRequest(subject,details){
+  function deliveryError(recipient,error){
+    const messages={
+      AbortError:'等待超过 45 秒，尚未收到确认。请先检查邮箱，避免重复提交。',
+      TypeError:'无法连接到邮件服务，请检查网络或改用电子邮件。',
+      activation:'收件邮箱尚未激活。请直接发送电子邮件。',
+      rejected:'邮件服务未接受此次提交，请改用电子邮件。',
+      limited:'提交过于频繁，请稍后再试。',
+      unavailable:'邮件服务暂时不可用，请稍后再试或改用电子邮件。'
+    };
+    return (messages[error.name] || messages[error.message] || '尚未收到有效确认，请先检查邮箱，避免重复提交。')
+      + ' 联系邮箱：'+recipient;
+  }
+
+  async function sendRequest(recipient,subject,details,status){
     const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),15000);
+    const slow=setTimeout(()=>{status.textContent='邮件服务响应较慢，正在等待确认，请勿重复提交。'},8000);
+    const timer=setTimeout(()=>controller.abort(),45000);
     try{
+      // A standard URL-encoded form avoids a separate CORS preflight.
       const response=await fetch('https://formsubmit.co/ajax/'+recipient,{
-        method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-        body:JSON.stringify({_subject:subject,_template:'table',...details}),signal:controller.signal
+        method:'POST',headers:{Accept:'application/json'},
+        body:new URLSearchParams({_subject:subject,_template:'table',...details}),
+        signal:controller.signal
       });
-      if(!response.ok || String((await response.json()).success)!=='true')throw Error('Unconfirmed');
+      if(response.status===429)throw Error('limited');
+      if(response.status>=500)throw Error('unavailable');
+      const data=await response.json();
+      if(!response.ok || String(data?.success)!=='true'){
+        if(/activat|confirm your email/i.test(data?.message||''))throw Error('activation');
+        throw Error('rejected');
+      }
     }finally{
+      clearTimeout(slow);
       clearTimeout(timer);
     }
   }
-  function draftLink(subject,details){
-      const body=Object.entries(details).map(([k,v])=>k+'：'+v).join('\n');
-      return 'mailto:'+recipient+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  function openDraft(recipient,subject,details,status){
+      status.textContent='请在邮箱应用中点击发送。若未打开，请直接发邮件至 '+recipient+'。';
+      status.dataset.error='false';
+      const body=details.email || Object.entries(details).map(([k,v])=>k+'：'+v).join('\n');
+      window.location.href='mailto:'+recipient+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   }
 
   const subscribe=id('subscribe');
+  const subscriptionRecipient=new URL(subscribe.action).pathname.slice(1);
   const email=subscribe.elements.email;
   const submit=subscribe.querySelector('button');
   const result=id('subscription-result');
@@ -159,8 +184,7 @@
   function resetSubscription(){
     email.setCustomValidity('');
     result.textContent='';
-    draft.hidden=true;
-    draft.removeAttribute('href');
+    draft.hidden=false;
     id('subscribe-another').hidden=true;
   }
   email.oninvalid=()=>email.setCustomValidity('请输入有效的工作邮箱地址。');
@@ -175,23 +199,25 @@
     if(submit.disabled || subscribe.hidden || !subscribe.reportValidity())return;
     resetSubscription();
     const subject='ImporteLED | 新项目通知订阅申请';
-    const details={'工作邮箱':email.value.trim(),'申请内容':'我希望通过电子邮件接收新的 LED 显示屏询价通知。'};
+    const details={email:email.value.trim()};
+    if(event.submitter===draft)return openDraft(subscriptionRecipient,subject,details,result);
+    draft.disabled=true;
     submit.disabled=true;
     email.readOnly=true;
     submit.textContent='提交中…';
     try{
-      await sendRequest(subject,details);
+      await sendRequest(subscriptionRecipient,subject,details,result);
       result.dataset.error='false';
       result.textContent='订阅申请已提交，等待 ImporteLED 团队确认。';
       subscribe.reset();
       subscribe.hidden=true;
+      draft.hidden=true;
       id('subscribe-another').hidden=false;
-    }catch{
+    }catch(error){
       result.dataset.error='true';
-      result.textContent='暂时无法确认申请是否提交成功。请重试或通过邮件申请。';
-      draft.href=draftLink(subject,details);
-      draft.hidden=false;
+      result.textContent=deliveryError(subscriptionRecipient,error);
     }finally{
+      draft.disabled=false;
       submit.disabled=false;
       email.readOnly=false;
       submit.textContent='申请订阅';
@@ -205,8 +231,7 @@
     id('spec').textContent=[p.id,size(p),area(p)+' 平方米',pitches(p)].join(' · ');
     id('send').textContent=t('send');
     id('feedback').textContent='';
-    id('fallback').hidden=true;
-    id('fallback').removeAttribute('href');
+    id('fallback').hidden=false;
     id('total').textContent='—';
     dialog.showModal();
   }
@@ -219,7 +244,6 @@
     event.target.setCustomValidity('');
     const price=form.elements.price;
     id('total').textContent=price.validity.valid?currency.format(price.valueAsNumber*area(current))+' 美元':'—';
-    id('fallback').hidden=true;
     id('feedback').textContent='';
   };
   form.onsubmit=async event=>{
@@ -234,20 +258,20 @@
       '生产周期（天）':data.days,'出厂单价（美元/平方米）':data.price,
       '预估总价（美元）':(Number(data.price)*area(current)).toFixed(2),'备注':data.notes
     };
+    if(event.submitter===id('fallback'))return openDraft(bidRecipient,subject,details,id('feedback'));
     sending=true;
     id('send').textContent=t('sending');
-    id('fallback').hidden=true;
     id('feedback').textContent='';
     for(const field of form.elements)field.disabled=true;
     id('close').disabled=true;
     try{
-      await sendRequest(subject,details);
+      await sendRequest(bidRecipient,subject,details,id('feedback'));
       form.hidden=true;
+      id('fallback').hidden=true;
       id('feedback').textContent=t('sent');
-    }catch{
-      id('fallback').href=draftLink(subject,details);
-      id('fallback').hidden=false;
-      id('feedback').textContent=t('error');
+    }catch(error){
+
+      id('feedback').textContent=deliveryError(bidRecipient,error);
     }finally{
       for(const field of form.elements)field.disabled=false;
       id('close').disabled=false;
