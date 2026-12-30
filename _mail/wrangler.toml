@@ -14,3 +14,11 @@ simple = { limit = 8, period = 60 }
 [[kv_namespaces]]
 binding = "QUOTE_FILES"
 id = "b6fa2f6d59184824bc6ad542345ffc2a"
+
+# Polls the public lead sheet and e-mails subscribed suppliers about new RFQs.
+[triggers]
+crons = ["*/10 * * * *"]
+
+# Secrets (wrangler secret put):
+#   RESEND_API_KEY
+#   NOTIFY_SECRET   # Bearer token for POST /notify

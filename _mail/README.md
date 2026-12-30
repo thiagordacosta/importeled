@@ -4,24 +4,50 @@ A página LED/comp.html continua usando FormSubmit enquanto data-mail-api estive
 
 ## Ativação
 
-1. Verifique avisos.importeled.club no Resend com os registros DNS de envio indicados pelo painel. Preserve os registros do Google Workspace do domínio principal. Crie uma chave de envio restrita ao subdomínio.
-2. Com Node 22.19 ou superior, execute na pasta _mail os comandos abaixo. Digite a chave apenas no prompt de segredo do Wrangler. O Worker responde 503 sem a chave.
+1. Crie o Worker com este diretório (`wrangler deploy` a partir de `_mail/`).
+2. Defina o secret `RESEND_API_KEY` (Resend) e o secret `NOTIFY_SECRET` (token para disparo manual).
+3. Confirme o binding KV `QUOTE_FILES` e o rate limit `SUBMISSIONS`.
+4. Em `LED/comp.html`, preencha `data-mail-api` com a URL `https://<worker>/forms`.
+5. O cron `*/10 * * * *` consulta a planilha pública de leads e avisa os fornecedores cadastrados.
 
-```sh
-npx wrangler@4.177.0 login
-npx wrangler@4.177.0 deploy --dry-run
-npx wrangler@4.177.0 deploy
-npx wrangler@4.177.0 secret put RESEND_API_KEY
+O Worker só aceita `Origin: https://importeled.club` nos formulários. O endpoint `/notify` usa `Authorization: Bearer <NOTIFY_SECRET>` e não depende de Origin.
+
+## Cadastro (subscribe)
+
+- O fornecedor envia só o e-mail.
+- O Worker grava o endereço no KV (`sub:<email>`) e avisa `thiago@importeled.club`.
+- O fornecedor recebe um e-mail de confirmação da assinatura.
+- Não há lista pública de assinantes.
+
+## Notificação automática de lead novo
+
+Quando entra uma linha nova na planilha pública (mesmas colunas N–S do mural):
+
+1. O cron (a cada 10 min) ou `POST /notify` compara os IDs `LED-####` com o estado em KV.
+2. Na primeira execução, só registra o estado atual (não dispara e-mail em massa do histórico).
+3. Projetos novos geram um e-mail por assinante, só com dados técnicos anônimos + link do mural.
+4. Dados de contato do lead nunca entram no e-mail.
+
+Disparo manual (após publicar projetos ou para teste):
+
+```bash
+curl -X POST "https://<worker>/notify" \
+  -H "Authorization: Bearer $NOTIFY_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{}'
 ```
 
-3. Teste os formulários com a URL HTTPS fornecida pelo Wrangler seguida de /forms em data-mail-api. A origem autorizada é https://importeled.club. Para testar sem publicar, use uma cópia local da página carregada nessa origem com interceptação do HTML. Confira as mensagens de teste autorizadas e os eventos do Resend. Um ID indica aceitação pela API. A entrega no servidor de destino é um evento separado.
-4. Após validar, publique a URL em data-mail-api com comp.js, comp.html e a política de privacidade. Para reverter, esvazie data-mail-api. O atributo action do cadastro serve ao fluxo sem JavaScript via FormSubmit.
-5. Ao atualizar LED/data/comp-projects.js, republique também o Worker. O build gera o catálogo localmente a partir desse arquivo público. Nenhuma chave deve ficar no HTML, em arquivos públicos ou no Git.
+Opcional: envie `{"projects":[{"id":"LED-0076",...}]}` para notificar um conjunto já filtrado sem ler a planilha.
 
-Na raiz, rode `node --test tests/*.test.cjs`. Os testes de envio usam respostas simuladas.
+## Cotação (quote)
 
-## Arquivos da cotação
+- O corpo só pode citar um `project` que exista no snapshot anônimo gerado de `LED/data/comp-projects.js`.
+- O Worker monta o e-mail com id, medidas, ambiente, instalação e pitches. Qualquer campo extra do cliente é ignorado.
+- O destino da cotação é fixo no código (`thiago@caring.com.br`).
+- Anexos pequenos vão em base64 no JSON; arquivos grandes usam `POST /forms/upload` (JSON + binário) e ficam no KV por 7 dias, com link em `/download/:token`.
 
-O formulário aceita um PDF, XLS ou XLSX de até 50 MiB. Até 10 MiB o arquivo segue diretamente com o e-mail via Resend. Para arquivos maiores, /forms/upload recebe uma linha JSON com os dados da proposta e os bytes do arquivo. O Worker grava partes de até 20 MiB no Workers KV e envia um link aleatório. O link permite acesso sem login a quem o possuir. As partes e os metadados expiram em sete dias. As cópias já baixadas e as mensagens de e-mail têm retenção independente. A validação por formato não substitui uma análise antivírus.
+## Limites
 
-Na primeira publicação com arquivos grandes, use uma sessão com permissão para criar ou associar um namespace KV à variável QUOTE_FILES do Worker. Preserve a associação nas próximas publicações. Verifique as cotas de armazenamento e CPU da conta. Publique o Worker antes da página e confira o envio e a recuperação com um arquivo de teste autorizado. Se o armazenamento falhar, a proposta com arquivo grande não será enviada sem o anexo.
+- Rate limit por IP (`SUBMISSIONS`).
+- JSON de cotação com teto baixo; upload grande no endpoint dedicado.
+- Cotação com arquivo grande não será enviada sem o anexo.

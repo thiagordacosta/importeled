@@ -75,9 +75,9 @@ export async function storeFile(storage,data,bytes){
   const expiration=Math.floor(Date.now()/1000)+week;
   const info={size:bytes.length,extension:data.extension,project:data.project,expiration};
   for(let i=0;i<bytes.length;i+=chunkSize){
-    await storage.put(token+':'+i,bytes.subarray(i,i+chunkSize),{expiration});
+    await storage.put(token+':'+i,bytes.subarray(i,i+chunkSize),{expirationTtl:week});
   }
-  await storage.put(token,JSON.stringify(info),{expiration});
+  await storage.put(token,JSON.stringify(info),{expirationTtl:week});
   await storage.put(retryKey,JSON.stringify({...info,token}),{expirationTtl:86400});
   return token;
 }
