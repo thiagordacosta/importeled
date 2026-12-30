@@ -2,11 +2,11 @@
   'use strict';
   const id = key => document.getElementById(key);
   const mailApi=id('subscribe').dataset.mailApi;
-  const provider=mailApi?'Cloudflare / Resend':'FormSubmit';
   const attempts=new Map();
+  const fileIds=new WeakMap();
   const words = {
     portal:'供应商平台', title:'LED 显示屏项目',
-    intro:'查看屏幕规格，提交出厂单价（RMB/m²）。',
+    intro:'查看屏幕规格，上传报价文件。',
     search:'搜索项目编号或点间距',
     all:'可报价', indoor:'室内', outdoor:'户外',
     unknown:'未指定', pending:'尺寸待确认',
@@ -17,10 +17,7 @@
     more:'加载更多项目', dimensions:'宽 × 高',
     area:'面积', missing:'尺寸待确认', waiting:'确认尺寸后即可报价。',
     pitches:'可选点间距', installation:'安装方式',
-    bid:'提交报价', close:'关闭', company:'公司名称', email:'联系邮箱',
-    pitch:'报价点间距', days:'生产周期（天）', price:'出厂单价（RMB/m²）',
-    notes:'型号、箱体尺寸及备注（选填）',
-    notice:'在线提交的报价和联系方式将通过 '+provider+' 发送给 ImporteLED，不会自动生成订单。',
+    bid:'提交报价', close:'关闭',
     send:'发送报价', sending:'发送中…', sent:'报价已提交给 ImporteLED。',
     privacy:'隐私政策（葡萄牙语）'
   };
@@ -139,6 +136,7 @@
     const messages={
       AbortError:'未收到提交确认。请先联系收件人核实，避免重复发送。',
       TypeError:'无法连接到邮件服务，请检查网络或改用电子邮件。',
+      attachment:'附件无效。请重新选择不超过 50 MB 的 PDF、XLS 或 XLSX 文件。',
       activation:'收件邮箱尚未激活。请直接发送电子邮件。',
       rejected:'邮件服务未接受此次提交，请改用电子邮件。',
       limited:'提交过于频繁，请稍后再试。',
@@ -148,11 +146,12 @@
       + ' 联系邮箱：'+recipient;
   }
 
-  async function sendRequest(recipient,subject,details,notify,payload){
+  async function sendRequest(notify,payload,file){
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),mailApi?22000:120000);
-    notify('正在等待邮件服务确认…');
-    const slow=setTimeout(()=>notify('邮件服务响应较慢，正在等待确认，请勿重复提交。'),8000);
+    const large=file && file.size>10*1024*1024;
+    const timeout=setTimeout(()=>controller.abort(),large?600000:file?120000:mailApi?22000:120000);
+    notify(file?'正在上传文件并提交报价…':'正在等待邮件服务确认…');
+    const slow=setTimeout(()=>notify(file?'文件正在上传或等待确认，请勿重复提交。':'邮件服务响应较慢，正在等待确认，请勿重复提交。'),8000);
 
     try{
       // Reuse the same key after an uncertain response, until the form changes.
@@ -161,17 +160,28 @@
       if(mailApi){
         const body=JSON.stringify(payload);
         attempt=attempts.get(key);
-        if(attempt?.body!==body){
-          attempt={body,id:crypto.randomUUID()};
+        if(file && !fileIds.has(file))fileIds.set(file,crypto.randomUUID());
+        const fileId=fileIds.get(file);
+        if(attempt?.body!==body || attempt.fileId!==fileId){
+          attempt={body,fileId,id:crypto.randomUUID()};
           attempts.set(key,attempt);
         }
       }
-      // A string body uses text/plain and avoids an extra CORS preflight.
-      const response=await fetch(mailApi || 'https://formsubmit.co/ajax/'+recipient,{
-        method:'POST',signal:controller.signal,headers:{Accept:'application/json'},
-        body:mailApi?JSON.stringify({...payload,id:attempt.id}):
-          new URLSearchParams({_subject:subject,_template:'table',...details})
+      let body;
+      if(large){
+        const metadata={...payload,id:attempt.id,extension:file.name.split('.').pop().toLowerCase()};
+        body=new Blob([JSON.stringify(metadata)+'\n',file],{type:'text/plain'});
+      }else if(mailApi){
+        if(file)payload.attachment=await encodeAttachment(file);
+        body=JSON.stringify({...payload,id:attempt.id});
+      }else{
+        body=new URLSearchParams({_subject:'ImporteLED | 新项目通知订阅申请',_template:'table',email:payload.email});
+      }
+      const endpoint=mailApi || 'https://formsubmit.co/ajax/'+subscriptionRecipient;
+      const response=await fetch(large?endpoint+'/upload':endpoint,{
+        method:'POST',signal:controller.signal,headers:{Accept:'application/json'},body
       });
+      if(file && [413,415,422].includes(response.status))throw Error('attachment');
       if(response.status===429)throw Error('limited');
       if(response.status>=500)throw Error('unavailable');
       const data=await response.json();
@@ -205,7 +215,6 @@
   subscribe.onsubmit=async event=>{
     event.preventDefault();
     if(subscribe.hidden || !subscribe.reportValidity())return;
-    const subject='ImporteLED | 新项目通知订阅申请';
     const details={email:email.value.trim()};
     if(submit.disabled)return;
     resetSubscription();
@@ -213,7 +222,7 @@
     email.readOnly=true;
     submit.textContent='提交中…';
     try{
-      await sendRequest(subscriptionRecipient,subject,details,message=>{result.textContent=message},{type:'subscribe',...details});
+      await sendRequest(message=>{result.textContent=message},{type:'subscribe',...details});
       result.dataset.error='false';
       result.textContent='订阅申请已提交，等待 ImporteLED 团队确认。';
       subscribe.reset();
@@ -229,55 +238,67 @@
     }
   };
 
+  const picker=id('attachment');
+  id('attachment-box').hidden=!mailApi;
+  let attachment;
+  function showAttachment(file,error=''){
+    attachment=file;
+    picker.value='';
+    id('filename').textContent=error || file?.name || '';
+    id('filename').dataset.error=String(!!error);
+    id('remove-file').hidden=!file && !error;
+    id('choose-file').textContent=file?'更换文件':'选择文件';
+  }
+  id('choose-file').onclick=()=>picker.click();
+  id('remove-file').onclick=()=>{
+    bids.delete(current.id);
+    showAttachment();
+    updateBid();
+    id('choose-file').focus();
+  };
+  picker.onchange=()=>{
+    const file=picker.files[0];
+    if(!file)return;
+    bids.delete(current.id);
+    if(!file.size || file.size>50*1024*1024 || !/\.(pdf|xls|xlsx)$/i.test(file.name)){
+      showAttachment(null,'请选择不超过 50 MB 的非空 PDF、XLS 或 XLSX 文件。');
+    }else showAttachment(file);
+    updateBid();
+  };
+  function encodeAttachment(file){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onerror=reader.onabort=()=>reject(Error('attachment'));
+      reader.onload=()=>resolve({extension:file.name.split('.').pop().toLowerCase(),content:reader.result.split(',')[1]});
+      reader.readAsDataURL(file);
+    });
+  }
+
   function openBid(p){
     current=p;
-    form.reset();form.hidden=false;
-    for(const field of form.querySelectorAll('input'))field.setCustomValidity('');
-    id('spec').textContent=[p.id,size(p),area(p)+' 平方米',pitches(p)].join(' · ');
-    id('send').textContent=t('send');
-    id('feedback').textContent='';
-    const bid=bids.get(p.id);
-    if(bid)for(const [name,value] of Object.entries(bid.data))form.elements[name].value=value;
+    id('spec').textContent=[p.id,t(p.env),size(p),area(p)+' 平方米',pitches(p)].join(' · ');
+    showAttachment(bids.get(p.id)?.file);
     updateBid();
     dialog.showModal();
   }
-  const errors={
-    company:'请输入公司名称。',email:'请输入有效的电子邮箱地址。',pitch:'请填写报价点间距，例如 P2.5。',
-    days:'请输入 1 至 999 天之间的整数。',price:'请输入出厂单价（RMB/m²），范围为 0.01 至 1,000,000，最多保留两位小数。'
-  };
-  form.addEventListener('invalid',e=>e.target.setCustomValidity(errors[e.target.name]),true);
   function updateBid(){
     const bid=bids.get(current.id);
     const pending=!!bid?.pending;
-    for(const field of form.querySelectorAll('input,textarea'))field.readOnly=pending;
-    id('send').disabled=pending;
+    picker.disabled=id('choose-file').disabled=id('remove-file').disabled=pending;
+    id('send').disabled=pending || !attachment || !mailApi;
     id('send').textContent=t(pending?'sending':'send');
     form.hidden=!!bid?.sent;
     id('new-quote').hidden=!bid?.sent;
     id('feedback').textContent=bid?.message || '';
   }
-  form.oninput=event=>{
-    event.target.setCustomValidity('');
-    bids.delete(current.id);
-    updateBid();
-  };
   form.onsubmit=async event=>{
     event.preventDefault();
-    if(form.hidden || !current?.width || !form.reportValidity())return;
-    const data=Object.fromEntries(new FormData(form));
-    const subject='ImporteLED | 出厂报价 | '+current.id;
-    const details={
-      '项目编号':current.id,'屏幕尺寸（宽 × 高）':size(current),'面积（平方米）':area(current),
-      '使用环境':t(current.env),'安装方式':t(current.installation),'可选点间距':pitches(current),'数据日期':date,
-      '公司名称':data.company.trim(),'联系邮箱':data.email,'报价点间距':data.pitch.trim(),
-      '生产周期（天）':data.days,[t('price')]:data.price,
-      '备注':data.notes
-    };
+    if(!attachment || !mailApi || form.hidden || !current?.width)return;
     const key=current.id;
     const pending=!!bids.get(key)?.pending;
     if(pending)return;
     // Keep the response attached to its project even if another dialog opens.
-    const bid={data,pending:true};
+    const bid={file:attachment,pending:true};
     const notify=message=>{
       bid.message=message;
       if(current.id===key)id('feedback').textContent=message;
@@ -285,12 +306,10 @@
     bids.set(key,bid);
     updateBid();
     try{
-      await sendRequest(bidRecipient,subject,details,notify,{
-        type:'quote',project:key,company:data.company.trim(),email:data.email.trim(),
-        pitch:data.pitch.trim(),price:Number(data.price),days:Number(data.days),notes:data.notes
-      });
+      await sendRequest(notify,{type:'quote',project:key},bid.file);
+      bid.file=undefined;
+      if(current.id===key)showAttachment();
       bid.sent=true;
-      bid.data={};
       bid.message=t('sent');
     }catch(error){
       bid.message=deliveryError(bidRecipient,error);
@@ -302,7 +321,9 @@
   id('new-quote').onclick=()=>{
     bids.delete(current.id);
     form.reset();
+    showAttachment();
     updateBid();
+    id('choose-file').focus();
   };
   id('close').onclick=()=>dialog.close();
   id('query').oninput=()=>render();

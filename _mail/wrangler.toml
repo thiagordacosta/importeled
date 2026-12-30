@@ -10,3 +10,7 @@ command = "node build.mjs"
 name = "SUBMISSIONS"
 namespace_id = "7293001"
 simple = { limit = 8, period = 60 }
+
+[[kv_namespaces]]
+binding = "QUOTE_FILES"
+id = "b6fa2f6d59184824bc6ad542345ffc2a"

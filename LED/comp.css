@@ -63,9 +63,7 @@ h2{font-size:26px;letter-spacing:-.04em}
 form{display:grid;gap:12px}
 form[hidden]{display:none}
 form label{font-size:13px;font-weight:600;min-width:0}
-form input,textarea{display:block;border:1px solid #cad6e6;border-radius:7px;width:100%;font-size:16px;font-weight:400;padding:9px;margin-top:4px}
-textarea{resize:vertical}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form input{display:block;border:1px solid #cad6e6;border-radius:7px;width:100%;font-size:16px;font-weight:400;padding:9px;margin-top:4px}
 .hint{font-size:12px;color:var(--soft)}
 #feedback:not(:empty){margin:14px 0}
 @media(max-width:1050px){#projects{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{flex-direction:column;align-items:stretch}.filters{order:-1}#tabs{gap:18px}.intro{gap:18px}}
@@ -95,3 +93,11 @@ textarea{resize:vertical}
   #subscribe button{padding:0 12px}
 }
 @media(max-width:365px){#subscribe{grid-template-columns:1fr}}
+
+#attachment-box{border:1px dashed #adbfdb;border-radius:9px;padding:12px;background:#f6f9ff;min-width:0}
+#attachment-box input[hidden]{display:none}
+.attachment-row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.attachment-row button{flex:none;font-size:14px;color:var(--blue)}
+#choose-file{padding:6px 12px;min-height:36px}
+#filename{font-size:13px;overflow-wrap:anywhere}
+#filename[data-error=true],#remove-file{color:#a42a21}

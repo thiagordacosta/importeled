@@ -19,3 +19,9 @@ npx wrangler@4.177.0 secret put RESEND_API_KEY
 5. Ao atualizar LED/data/comp-projects.js, republique também o Worker. O build gera o catálogo localmente a partir desse arquivo público. Nenhuma chave deve ficar no HTML, em arquivos públicos ou no Git.
 
 Na raiz, rode `node --test tests/*.test.cjs`. Os testes de envio usam respostas simuladas.
+
+## Arquivos da cotação
+
+O formulário aceita um PDF, XLS ou XLSX de até 50 MiB. Até 10 MiB o arquivo segue diretamente com o e-mail via Resend. Para arquivos maiores, /forms/upload recebe uma linha JSON com os dados da proposta e os bytes do arquivo. O Worker grava partes de até 20 MiB no Workers KV e envia um link aleatório. O link permite acesso sem login a quem o possuir. As partes e os metadados expiram em sete dias. As cópias já baixadas e as mensagens de e-mail têm retenção independente. A validação por formato não substitui uma análise antivírus.
+
+Na primeira publicação com arquivos grandes, use uma sessão com permissão para criar ou associar um namespace KV à variável QUOTE_FILES do Worker. Preserve a associação nas próximas publicações. Verifique as cotas de armazenamento e CPU da conta. Publique o Worker antes da página e confira o envio e a recuperação com um arquivo de teste autorizado. Se o armazenamento falhar, a proposta com arquivo grande não será enviada sem o anexo.
