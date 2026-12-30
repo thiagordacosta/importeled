@@ -23,7 +23,9 @@
   };
   const t = key => words[key];
   const bidRecipient = 'thiago@caring.com.br';
-  const {projects = [], date} = window.compProjects || {};
+  let projects = window.compProjects?.projects || [];
+  let date = window.compProjects?.date || '';
+  let projectsSig = '';
   const form = id('quote');
   const dialog = id('bid');
   const number = value => Number(value.toFixed(6));
@@ -33,46 +35,121 @@
   let filter = 'all', limit = 12, current;
   const bids = new Map();
 
-  // Scale both axes together. The LED artwork illustrates aspect ratio only.
-  function draw(canvas,p) {
-    const scale = Math.min(257/p.width,116/p.height);
-    const w = p.width*scale, h = p.height*scale, x = (302-w)/2, y = (150-h)/2;
-    const ctx = canvas.getContext('2d');
-    ctx.scale(2,2);
-    ctx.translate(x,y);
-    ctx.fillStyle='#101e38';
-    ctx.shadowColor='#0e234347';ctx.shadowBlur=16;ctx.shadowOffsetY=8;
-    ctx.fillRect(-4,-4,w+8,h+9);
-    ctx.shadowColor='transparent';
-    ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
-    const gradient=ctx.createLinearGradient(0,0,w,h);
-    const colors = p.env==='outdoor' ? ['#031f64','#0770bd','#04c2bf','#072868'] : ['#06135b','#094fe0','#6837e1','#1d0b60'];
-    colors.forEach((color,i)=>gradient.addColorStop(i/3,color));
-    ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
-    ctx.globalCompositeOperation='lighter';
-    for(let j=0;j<68;j++){
-      const k=j/67;
-      ctx.beginPath();ctx.moveTo(0,h*(.15+k*.65));
-      ctx.bezierCurveTo(.38*w,h*(1.4-k),.6*w,h*(-.48+1.6*k),w,h*(.35+.39*k));
-      ctx.strokeStyle=j%6===0?'#91f3ff52':'#43baff23';ctx.lineWidth=.9;ctx.stroke();
-    }
-    ctx.globalCompositeOperation='source-over';ctx.fillStyle='#06174670';
-    for(let a=0;a<w;a+=3)ctx.fillRect(a,0,.5,h);
-    for(let b=0;b<h;b+=3)ctx.fillRect(0,b,w,.5);
-    ctx.restore();
-    ctx.strokeStyle='#7890af';ctx.fillStyle='#1a406d';ctx.lineWidth=.9;
-    ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-    function measure(len,label){
-      const gap=ctx.measureText(label).width/2+5;
-      ctx.beginPath();
-      for(const end of [0,len]){ctx.moveTo(end,-4);ctx.lineTo(end,4);
-        if(len>gap*2){ctx.moveTo(end,0);ctx.lineTo(len/2+(end===0?-gap:gap),0)}}
-      if(len>gap*2)ctx.stroke();
-      ctx.fillText(label,len/2,0);
-    }
-    ctx.save();ctx.translate(0,h+21);measure(w,p.width+' 米');ctx.restore();
-    ctx.translate(w+21,h);ctx.rotate(-Math.PI/2);measure(h,p.height+' 米');
+  // Same whitelist mapping as scripts/build-comp-projects.cjs (N,O,P,Q,S only).
+
+  function dimensions(raw) {
+    const str = String(raw || '').toLowerCase().replace(/,/g,'.').replace(/_/g,' ').trim();
+    const length = (value, unit) => Number(value) / ({cm:100,mm:1000}[unit] || 1);
+    const valid = x => x > 0 && x <= 200;
+    const pair = (w,h) => valid(w) && valid(h) ? {width:w,height:h} : {};
+    const axis = '(\\d{1,5}(?:\\.\\d{1,3})?)\\s*(mm|cm|metros?|m)?';
+    const labeled = str.match(new RegExp('^largura\\s*'+axis+'\\s*altura\\s*'+axis+'$'));
+    if (labeled) return pair(length(labeled[1],labeled[2]),length(labeled[3],labeled[4]));
+    const reversed = str.match(new RegExp('^'+axis+'\\s*(?:de )?altura\\s*x\\s*'+axis+'\\s*largura$'));
+    if (reversed) return pair(length(reversed[3],reversed[4]),length(reversed[1],reversed[2]));
+    const m = str.match(new RegExp('^(?:outro\\s+)?'+axis+'\\s*(?:x|×|por|\\*)\\s*'+axis+'$'));
+    if (m) return pair(length(m[1],m[2]||m[4]),length(m[3],m[4]||m[2]));
+    const area = str.match(/^(\d{1,4}(?:\.\d+)?)\s*(?:m²|m2|metros quadrados)?$/);
+    return area && Number(area[1]) > 0 ? {area:Number(area[1])} : {};
   }
+
+  function mapRow({c}, index) {
+      const [app,inside,outside,mount,sizeText] = Array.from({length:5},(_,i)=>String(c?.[i]?.v ?? '').trim());
+      if (![app,inside,outside,mount,sizeText].some(Boolean)) return null;
+      const env = /^indoor/i.test(app) ? 'indoor' : /^outdoor/i.test(app) ? 'outdoor' : 'unknown';
+      const installation = /^sim/i.test(mount) ? 'fixed' : /^n[aã]o/i.test(mount) ? 'mobile' : 'unknown';
+      const distance = env === 'indoor' ? inside : outside;
+      const pitchList = [...distance.matchAll(/p(\d{1,2}(?:[.,]\d{1,3})?\+?)/gi)].map(m=>m[1].replace(',','.'));
+      return {id:'LED-'+String(index+2).padStart(4,'0'), env, installation, pitches:pitchList, ...dimensions(sizeText)};
+    }
+
+  function sheetTable(query) {
+      return new Promise((resolve, reject) => {
+        const sheetId = globalThis.ImporteLEDPublicSheetId;
+        if (!/^[A-Za-z0-9_-]{20,}$/.test(sheetId || '')) return reject(new Error('no-sheet'));
+        const callback = `importeledComp_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+        const url = new URL(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq`);
+        url.searchParams.set('gid', '0');
+        url.searchParams.set('headers', '1');
+        url.searchParams.set('tq', query);
+        url.searchParams.set('tqx', `responseHandler:${callback}`);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 20000);
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete globalThis[callback]; } catch (_) { globalThis[callback] = undefined; }
+          script.remove();
+        }
+        globalThis[callback] = response => {
+          cleanup();
+          if (!response?.table) return reject(new Error('bad-response'));
+          resolve(response.table);
+        };
+        script.onerror = () => { cleanup(); reject(new Error('network')); };
+        script.src = url.href;
+        document.head.appendChild(script);
+      });
+    }
+
+  async function loadLiveProjects() {
+      const table = await sheetTable('select N,O,P,Q,S');
+      if (table?.cols?.map(c => c.id).join() !== 'N,O,P,Q,S') throw new Error('layout');
+      return (table.rows || []).map(mapRow).filter(Boolean).reverse();
+    }
+
+  async function refreshProjects() {
+      try {
+        const next = await loadLiveProjects();
+        const sig = JSON.stringify(next);
+        if (sig === projectsSig) return false;
+        projectsSig = sig;
+        projects = next;
+        date = new Date().toISOString().slice(0, 10);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+  function draw(canvas,p) {
+      const scale = Math.min(257/p.width,116/p.height);
+      const w = p.width*scale, h = p.height*scale, x = (302-w)/2, y = (150-h)/2;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2,2);
+      ctx.translate(x,y);
+      ctx.fillStyle='#101e38';
+      ctx.shadowColor='#0e234347';ctx.shadowBlur=16;ctx.shadowOffsetY=8;
+      ctx.fillRect(-4,-4,w+8,h+9);
+      ctx.shadowColor='transparent';
+      ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
+      const gradient=ctx.createLinearGradient(0,0,w,h);
+      const colors = p.env==='outdoor' ? ['#031f64','#0770bd','#04c2bf','#072868'] : ['#06135b','#094fe0','#6837e1','#1d0b60'];
+      colors.forEach((color,i)=>gradient.addColorStop(i/3,color));
+      ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
+      ctx.globalCompositeOperation='lighter';
+      for(let j=0;j<68;j++){
+        const k=j/67;
+        ctx.beginPath();ctx.moveTo(0,h*(.15+k*.65));
+        ctx.bezierCurveTo(.38*w,h*(1.4-k),.6*w,h*(-.48+1.6*k),w,h*(.35+.39*k));
+        ctx.strokeStyle=j%6===0?'#91f3ff52':'#43baff23';ctx.lineWidth=.9;ctx.stroke();
+      }
+      ctx.globalCompositeOperation='source-over';ctx.fillStyle='#06174670';
+      for(let a=0;a<w;a+=3)ctx.fillRect(a,0,.5,h);
+      for(let b=0;b<h;b+=3)ctx.fillRect(0,b,w,.5);
+      ctx.restore();
+      ctx.strokeStyle='#7890af';ctx.fillStyle='#1a406d';ctx.lineWidth=.9;
+      ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+      function measure(len,label){
+        const gap=ctx.measureText(label).width/2+5;
+        ctx.beginPath();
+        for(const end of [0,len]){ctx.moveTo(end,-4);ctx.lineTo(end,4);
+          if(len>gap*2){ctx.moveTo(end,0);ctx.lineTo(len/2+(end===0?-gap:gap),0)}}
+        if(len>gap*2)ctx.stroke();
+        ctx.fillText(label,len/2,0);
+      }
+      ctx.save();ctx.translate(0,h+21);measure(w,p.width+' 米');ctx.restore();
+      ctx.translate(w+21,h);ctx.rotate(-Math.PI/2);measure(h,p.height+' 米');
+    }
 
   function card(p) {
     const el = document.createElement('article');
@@ -330,4 +407,15 @@
   id('mount').onchange=id('order').onchange=()=>render();
   id('more').onclick=()=>render(true);
   setup();
+  (async () => {
+    if (await refreshProjects()) setup();
+    const tick = async () => {
+      if (document.visibilityState === 'hidden') return;
+      if (await refreshProjects()) setup();
+    };
+    setInterval(tick, 60000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') tick();
+    });
+  })();
 })();
