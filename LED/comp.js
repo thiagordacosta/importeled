@@ -1,6 +1,10 @@
 (() => {
   'use strict';
   const id = key => document.getElementById(key);
+  const mailApi=id('subscribe').dataset.mailApi;
+  const provider=mailApi?'Cloudflare / Resend':'FormSubmit';
+  id('provider').textContent=provider;
+  const attempts=new Map();
   const words = {
     portal:'供应商平台', title:'LED 显示屏项目',
     intro:'查看屏幕规格，提交出厂单价（RMB/m²）。',
@@ -17,7 +21,7 @@
     bid:'提交报价', close:'关闭', company:'公司名称', email:'联系邮箱',
     pitch:'报价点间距', days:'生产周期（天）', price:'出厂单价（RMB/m²）',
     notes:'型号、箱体尺寸及备注（选填）',
-    notice:'在线提交的报价和联系方式将通过 FormSubmit 发送给 ImporteLED，不会自动生成订单。',
+    notice:'在线提交的报价和联系方式将通过 '+provider+' 发送给 ImporteLED，不会自动生成订单。',
     send:'发送报价', sending:'发送中…', sent:'报价已提交给 ImporteLED。',
     privacy:'隐私政策（葡萄牙语）'
   };
@@ -145,17 +149,29 @@
       + ' 联系邮箱：'+recipient;
   }
 
-  async function sendRequest(recipient,subject,details,notify){
+  async function sendRequest(recipient,subject,details,notify,payload){
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),120000);
+    const timeout=setTimeout(()=>controller.abort(),mailApi?22000:120000);
     notify('正在等待邮件服务确认…');
     const slow=setTimeout(()=>notify('邮件服务响应较慢，正在等待确认，请勿重复提交。'),8000);
 
     try{
-      // A standard URL-encoded form avoids a separate CORS preflight.
-      const response=await fetch('https://formsubmit.co/ajax/'+recipient,{
+      // Reuse the same key after an uncertain response, until the form changes.
+      const key=payload.project || payload.type;
+      let attempt;
+      if(mailApi){
+        const body=JSON.stringify(payload);
+        attempt=attempts.get(key);
+        if(attempt?.body!==body){
+          attempt={body,id:crypto.randomUUID()};
+          attempts.set(key,attempt);
+        }
+      }
+      // A string body uses text/plain and avoids an extra CORS preflight.
+      const response=await fetch(mailApi || 'https://formsubmit.co/ajax/'+recipient,{
         method:'POST',signal:controller.signal,headers:{Accept:'application/json'},
-        body:new URLSearchParams({_subject:subject,_template:'table',...details})
+        body:mailApi?JSON.stringify({...payload,id:attempt.id}):
+          new URLSearchParams({_subject:subject,_template:'table',...details})
       });
       if(response.status===429)throw Error('limited');
       if(response.status>=500)throw Error('unavailable');
@@ -164,6 +180,7 @@
       if(!response.ok || String(data?.success)!=='true'){
         throw Error('rejected');
       }
+      if(mailApi)attempts.delete(key);
     }finally{
       clearTimeout(timeout);
       clearTimeout(slow);
@@ -229,7 +246,7 @@
     email.readOnly=true;
     submit.textContent='提交中…';
     try{
-      await sendRequest(subscriptionRecipient,subject,details,message=>{result.textContent=message});
+      await sendRequest(subscriptionRecipient,subject,details,message=>{result.textContent=message},{type:'subscribe',...details});
       result.dataset.error='false';
       result.textContent='订阅申请已提交，等待 ImporteLED 团队确认。';
       subscribe.reset();
@@ -307,7 +324,10 @@
     bids.set(key,bid);
     updateBid();
     try{
-      await sendRequest(bidRecipient,subject,details,notify);
+      await sendRequest(bidRecipient,subject,details,notify,{
+        type:'quote',project:key,company:data.company.trim(),email:data.email.trim(),
+        pitch:data.pitch.trim(),price:Number(data.price),days:Number(data.days),notes:data.notes
+      });
       bid.sent=true;
       bid.data={};
       bid.message=t('sent');

@@ -1,0 +1,12 @@
+name = "importeled-forms"
+main = "index.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[build]
+command = "node build.mjs"
+
+[[ratelimits]]
+name = "SUBMISSIONS"
+namespace_id = "7293001"
+simple = { limit = 8, period = 60 }

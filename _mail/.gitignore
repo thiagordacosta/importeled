@@ -1,0 +1,5 @@
+.wrangler/
+.dev.vars*
+.env*
+projects.generated.mjs
+node_modules/

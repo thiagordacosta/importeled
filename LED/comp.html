@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="comp.css?v=20261229-5">
   <script defer src="../assets/analytics.js"></script>
   <script defer src="data/comp-projects.js"></script>
-  <script defer src="comp.js?v=20261229-9"></script>
+  <script defer src="comp.js?v=20261230-1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -35,7 +35,7 @@
         订阅新项目通知
       </h2>
       <p>留下您的工作邮箱，接收新的 LED 显示屏询价信息。</p>
-      <form id="subscribe" method="post" action="https://formsubmit.co/thiago@importeled.club">
+      <form id="subscribe" data-mail-api="https://importeled-forms.thiago-7c4.workers.dev/forms" method="post" action="https://formsubmit.co/thiago@importeled.club">
         <input type="email" name="email" aria-label="工作邮箱" placeholder="请输入工作邮箱" autocomplete="email" maxlength="150" required>
         <button class="primary" type="submit">申请订阅</button>
       </form>
@@ -47,7 +47,7 @@
     <textarea readonly hidden rows="5" aria-label="邮件内容"></textarea>
   </div>
       <button id="subscribe-another" type="button" hidden>使用其他邮箱</button>
-      <div class="hint">在线申请将通过 FormSubmit 发送至 ImporteLED。可随时<a href="mailto:thiago@importeled.club?subject=取消新项目通知订阅">申请退订</a>。</div>
+      <div class="hint">在线申请将通过 <span id="provider">FormSubmit</span> 发送至 ImporteLED。可随时<a href="mailto:thiago@importeled.club?subject=取消新项目通知订阅">申请退订</a>。</div>
     </section>
   </div>
   <div class="toolbar">
