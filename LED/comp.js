@@ -3,7 +3,6 @@
   const id = key => document.getElementById(key);
   const mailApi=id('subscribe').dataset.mailApi;
   const provider=mailApi?'Cloudflare / Resend':'FormSubmit';
-  id('provider').textContent=provider;
   const attempts=new Map();
   const words = {
     portal:'供应商平台', title:'LED 显示屏项目',
