@@ -56,7 +56,7 @@
         signal: controller.signal,
         body: JSON.stringify({
           ...Object.fromEntries(values),
-          _subject: "ImporteLED — solicitação da lista de preços",
+          _subject: "进口LED — solicitação da lista de preços",
           _template: "table",
           origem: "Formulário de download da lista de preços",
         }),

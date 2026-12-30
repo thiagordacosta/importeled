@@ -70,7 +70,7 @@
         signal: controller.signal,
         keepalive: true,
         body: JSON.stringify({
-          _subject: "ImporteLED — nova simulação na calculadora",
+          _subject: "进口LED — nova simulação na calculadora",
           _template: "table",
           whatsapp: quote.whatsapp,
           contato_whatsapp: quote.whatsapp ? `https://wa.me/${quote.whatsapp}` : "Não informado",
@@ -132,7 +132,7 @@
 
   async function loadPrices() {
     // Classic scripts work with file:// too; fetch of local JSON does not.
-    if (globalThis.ImporteLEDPriceTable) return globalThis.ImporteLEDPriceTable;
+    if (globalThis.进口LEDPriceTable) return globalThis.进口LEDPriceTable;
     if (!pricesPromise) {
       pricesPromise = (async () => {
         const controller = new AbortController();
@@ -199,8 +199,8 @@
       input.whatsapp = normalizeWhatsApp(input.whatsapp);
       positiveDecimal(input.pitch);
       positiveDecimal(input.area);
-      if (!globalThis.ImporteLEDPtax) throw new Error("Recarregue a página para carregar a cotação de referência.");
-      const [prices, ptax] = await Promise.all([loadPrices(), globalThis.ImporteLEDPtax.loadPtax()]);
+      if (!globalThis.进口LEDPtax) throw new Error("Recarregue a página para carregar a cotação de referência.");
+      const [prices, ptax] = await Promise.all([loadPrices(), globalThis.进口LEDPtax.loadPtax()]);
       const quote = calculateQuote(input, prices, ptax);
       if (revision !== currentRevision) return;
       text("calculator-origin-total", usd.format(quote.originTotal));
@@ -214,7 +214,7 @@
       text("calculator-summary-purpose", PURPOSE_LABELS[quote.purpose]);
       const ptaxRate = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(quote.ptax.rate);
       text("calculator-ptax-reference", `Cotação fixa de referência: R$ ${ptaxRate} por US$ 1.`);
-      const message = `Olá, autorizo a ImporteLED a me atender sobre esta estimativa de painel de LED: ${FAMILY_LABELS[quote.family]}, ${formatNumber(quote.area)} m², P${formatNumber(quote.pitch)}, finalidade: ${PURPOSE_LABELS[quote.purpose]}, fixação na parede: ${quote.wall === "yes" ? "sim" : "não"}. Origem: ${usd.format(quote.originTotal)}. Nacionalizado estimado: ${brl.format(quote.nationalizedTotal)} (origem × 2 × cotação fixa de R$ ${ptaxRate}). Se eu pedir PARAR, não quero receber novos contatos.`;
+      const message = `Olá, autorizo a 进口LED a me atender sobre esta estimativa de painel de LED: ${FAMILY_LABELS[quote.family]}, ${formatNumber(quote.area)} m², P${formatNumber(quote.pitch)}, finalidade: ${PURPOSE_LABELS[quote.purpose]}, fixação na parede: ${quote.wall === "yes" ? "sim" : "não"}. Origem: ${usd.format(quote.originTotal)}. Nacionalizado estimado: ${brl.format(quote.nationalizedTotal)} (origem × 2 × cotação fixa de R$ ${ptaxRate}). Se eu pedir PARAR, não quero receber novos contatos.`;
       document.querySelector("#calculator-consultant").href = `https://wa.me/5551980295513?text=${encodeURIComponent(message)}`;
       empty.hidden = true;
       values.hidden = false;
@@ -223,7 +223,7 @@
         // An email-service failure must not hide or delay the visitor's result.
         const pageUrl = `${window.location.origin}${window.location.pathname}`;
         sendCalculationAlert(quote, form.dataset.alertEndpoint, pageUrl).catch(() => {
-          console.warn("ImporteLED: não foi possível enviar o alerta da calculadora.");
+          console.warn("进口LED: não foi possível enviar o alerta da calculadora.");
         });
       }
     } catch (error) {

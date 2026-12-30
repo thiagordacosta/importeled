@@ -68,7 +68,7 @@ const flow = [
   {
     key: "phone",
     question:
-      "Para um consultor humano continuar sobre instalação e visita técnica, qual WhatsApp devemos usar? Ao informar o número, você autoriza a ImporteLED a responder sobre este orçamento. Para interromper contatos, responda PARAR.",
+      "Para um consultor humano continuar sobre instalação e visita técnica, qual WhatsApp devemos usar? Ao informar o número, você autoriza a 进口LED a responder sobre este orçamento. Para interromper contatos, responda PARAR.",
     placeholder: "(11) 99999-9999",
     type: "text",
   },
@@ -912,7 +912,7 @@ function whatsappMessage() {
   const quote = getQuote();
   return [
     `Olá, aqui é ${answers.name}.`,
-    "Autorizo a ImporteLED a me atender pelo WhatsApp sobre este orçamento de painel de LED e consultoria de importação.",
+    "Autorizo a 进口LED a me atender pelo WhatsApp sobre este orçamento de painel de LED e consultoria de importação.",
     "Se eu pedir PARAR, não quero receber novos contatos.",
     `Quero cotar um painel ${labelFor("application", quote.application)} ${quote.pitch}.`,
     `Área aproximada: ${quote.area} m².`,
@@ -937,7 +937,7 @@ function submitScheduleEmail() {
     .filter(Boolean)
     .join(" · ");
   const payload = {
-    _subject: `Nova visita técnica ImporteLED - ${answers.name || "Lead"}`,
+    _subject: `Nova visita técnica 进口LED - ${answers.name || "Lead"}`,
     _template: "table",
     _captcha: "false",
     nome: answers.name || "",
@@ -1057,7 +1057,7 @@ async function showNativeSchedule() {
       <label class="consent-field">
         <input name="whatsappConsent" type="checkbox" required />
         <span>
-          Autorizo a ImporteLED a entrar em contato pelo WhatsApp sobre este orçamento, visita técnica e assuntos
+          Autorizo a 进口LED a entrar em contato pelo WhatsApp sobre este orçamento, visita técnica e assuntos
           diretamente relacionados. Posso interromper contatos respondendo PARAR. Li a
           <a href="../politica-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.
         </span>

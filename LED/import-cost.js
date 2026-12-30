@@ -68,5 +68,5 @@
 
   const api = {calculate, defaults};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else globalThis.ImporteLEDImportCost = api;
+  else globalThis.进口LEDImportCost = api;
 })();

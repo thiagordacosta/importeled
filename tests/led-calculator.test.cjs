@@ -135,11 +135,11 @@ test("Tabela incluída na página mantém os preços originais e permite dropdow
   const context = vm.createContext({
     document: { querySelector: (selector) => selector === "#led-calculator" ? form : node(selector.slice(1)), getElementById: node },
     FormData: Fields, Option: SelectOption,
-    ImporteLEDPtax: { loadPtax: async () => ptax },
+    进口LEDPtax: { loadPtax: async () => ptax },
     fetch() { throw new Error("Local preview must not depend on fetch"); },
   });
   vm.runInContext(fs.readFileSync(require.resolve("../assets/led-prices.js"), "utf8"), context);
-  assert.deepEqual(JSON.parse(JSON.stringify(context.ImporteLEDPriceTable)), prices);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.进口LEDPriceTable)), prices);
   vm.runInContext(fs.readFileSync(require.resolve("../assets/led-calculator.js"), "utf8"), context);
   await new Promise(setImmediate);
   assert.equal(select.disabled, false);

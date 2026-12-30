@@ -75,13 +75,13 @@
   async function showLatest() {
     status.textContent = "Consultando a resposta mais recente…";
     try {
-      if (!globalThis.ImporteLEDPublicSheetId) throw new Error("A planilha de consulta ainda não está configurada.");
-      const response = await lookup(globalThis.ImporteLEDPublicSheetId);
+      if (!globalThis.进口LEDPublicSheetId) throw new Error("A planilha de consulta ainda não está configurada.");
+      const response = await lookup(globalThis.进口LEDPublicSheetId);
       if (!response || !response.lead) throw new Error("Ainda não encontramos uma resposta para calcular.");
       const challenge = surnameChoices(response.fullName);
       const verification = document.querySelector("#verification");
       const choices = document.querySelector("#surname-choices");
-      const quote = estimate(response.lead, globalThis.ImporteLEDPriceTable);
+      const quote = estimate(response.lead, globalThis.进口LEDPriceTable);
       const updateConsultant = current => {
         const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
         const usd = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "USD" });
@@ -90,7 +90,7 @@
         const pitch = current.pitch.toLocaleString("pt-BR", { maximumFractionDigits: 3 });
         const purpose = String(response.lead.purpose).replaceAll("_", " ");
         const wall = /^sim/i.test(response.lead.installation) ? "sim" : "não";
-        const message = `Olá, autorizo a ImporteLED a me atender sobre esta estimativa de painel de LED: ${family}, ${area} m², P${pitch}, lâmpada ${current.lamp}, finalidade: ${purpose}, fixação na parede: ${wall}. Origem por m²: ${usd.format(current.total / NATIONALIZATION_FACTOR / current.area)}. Origem total: ${usd.format(current.total / NATIONALIZATION_FACTOR)}. Nacionalizado por m²: ${brl.format(current.total / current.area)}. Nacionalizado total estimado: ${brl.format(current.total)} (origem × 2 × cotação fixa de R$ 6,00). Se eu pedir PARAR, não quero receber novos contatos.`;
+        const message = `Olá, autorizo a 进口LED a me atender sobre esta estimativa de painel de LED: ${family}, ${area} m², P${pitch}, lâmpada ${current.lamp}, finalidade: ${purpose}, fixação na parede: ${wall}. Origem por m²: ${usd.format(current.total / NATIONALIZATION_FACTOR / current.area)}. Origem total: ${usd.format(current.total / NATIONALIZATION_FACTOR)}. Nacionalizado por m²: ${brl.format(current.total / current.area)}. Nacionalizado total estimado: ${brl.format(current.total)} (origem × 2 × cotação fixa de R$ 6,00). Se eu pedir PARAR, não quero receber novos contatos.`;
         const url = `https://wa.me/5551980295513?text=${encodeURIComponent(message)}`;
         document.querySelectorAll('#consultant, .business-content a.btn, .business-content a[href*="wa.me/"], .business-content a[href*="whatsapp.com/"]').forEach(link => {
           link.href = url;
@@ -107,7 +107,7 @@
       document.querySelector("#lamp-help").textContent = quote.lamps.length < 2 ? "Há uma lâmpada disponível para este modelo." : "Escolha outra lâmpada para atualizar a estimativa.";
       lampSelect.addEventListener("change", () => {
         try {
-          const updated = estimate(response.lead, globalThis.ImporteLEDPriceTable, lampSelect.value);
+          const updated = estimate(response.lead, globalThis.进口LEDPriceTable, lampSelect.value);
           const currency = new Intl.NumberFormat("pt-BR", {style:"currency",currency:"BRL"});
           document.querySelector("#national-price").textContent = `${currency.format(updated.total / updated.area / 0.6242)} / m²`;
           document.querySelector("#savings-unit").textContent = `${currency.format(updated.total / updated.area / 0.6242 - updated.total / updated.area)} / m² (37,58%)`;
@@ -125,7 +125,7 @@
       set("unit-total", `${currency.format(quote.total / quote.area)} / m²`);
       set("area", `${quote.area.toLocaleString("pt-BR")} m²`);
       document.querySelector("#area-notice").hidden = quote.area >= 6;
-      const minimumMessage = `Olá, autorizo a ImporteLED a me atender sobre um painel de LED de ${quote.area.toLocaleString("pt-BR")} m². Gostaria de validar as opções, pois a área mínima informada é de 6 m². Se eu pedir PARAR, não quero receber novos contatos.`;
+      const minimumMessage = `Olá, autorizo a 进口LED a me atender sobre um painel de LED de ${quote.area.toLocaleString("pt-BR")} m². Gostaria de validar as opções, pois a área mínima informada é de 6 m². Se eu pedir PARAR, não quero receber novos contatos.`;
       document.querySelector("#minimum-consultant").href = `https://wa.me/5551980295513?text=${encodeURIComponent(minimumMessage)}`;
       document.querySelector("#quote-content").hidden = quote.area < 6;
       set("family", `${quote.application === "indoor" ? "Interno" : "Externo"} · ${quote.family.startsWith("rental") ? "móvel / locação" : "fixo"}`);

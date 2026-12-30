@@ -39,5 +39,5 @@
     return { area: size, application, family, pitch, requestedPitch, lamp, lamps, total: size * Number(selected.usd_per_m2) * NATIONALIZATION_FACTOR };
   }
   if (typeof module !== "undefined" && module.exports) module.exports = { area, estimate, formPitch };
-  else globalThis.ImporteLEDExpertPricing = { area, estimate, formPitch };
+  else globalThis.进口LEDExpertPricing = { area, estimate, formPitch };
 })();

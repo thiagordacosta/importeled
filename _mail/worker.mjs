@@ -53,13 +53,13 @@ function message(data,snapshot){
   if(data.type==='subscribe'){
     const email=data.email;
     if(!emailOk(email))return;
-    return {to:['thiago@importeled.club'],subject:'ImporteLED | Cadastro de fornecedor',text:email,reply_to:email};
+    return {to:['thiago@importeled.club'],subject:'进口LED | Cadastro de fornecedor',text:email,reply_to:email};
   }
   if(data.type!=='quote')return;
   const p=snapshot.projects.find(item=>item.id===data.project);
   if(!p?.width || !p.height)return;
   return {
-    to:['thiago@caring.com.br'],subject:'ImporteLED | Cotação | '+p.id,
+    to:['thiago@caring.com.br'],subject:'进口LED | Cotação | '+p.id,
     text:[
       'Projeto: '+p.id,'Dimensões solicitadas (largura × altura): '+p.width+' × '+p.height+' m',
       'Área solicitada: '+Number((p.width*p.height).toFixed(6))+' m²',
@@ -87,7 +87,7 @@ async function sendMail(env,send,mail,key,timeout=15000){
   const response=await send('https://api.resend.com/emails',{
     method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,
       'Content-Type':'application/json','Idempotency-Key':key},
-    body:JSON.stringify({...mail,from:'ImporteLED <formularios@avisos.importeled.club>'}),
+    body:JSON.stringify({...mail,from:'进口LED <formularios@avisos.importeled.club>'}),
     signal:AbortSignal.timeout(timeout)
   });
   if(!response.ok)throw Object.assign(new Error('resend'),{status:response.status===429?429:502});
@@ -134,13 +134,13 @@ function notifyMail(projects){
   const body=[
     '有新的询价项目可报价：','',
     ...projects.flatMap((p,i)=>[...(i?['']:[]),...projectLines(p,'zh')]),
-    '','打开看板报价：',board,'','ImporteLED'
+    '','打开看板报价：',board,'','进口LED'
   ].join('\n');
   const ids=projects.map(p=>p.id).join(', ');
   return {
     subject:projects.length===1
-      ?('ImporteLED | 新项目 '+projects[0].id)
-      :('ImporteLED | '+projects.length+' 个新项目'),
+      ?('进口LED | 新项目 '+projects[0].id)
+      :('进口LED | '+projects.length+' 个新项目'),
     text:body,
     _ids:ids
   };
@@ -237,8 +237,8 @@ export async function handle(request,env,snapshot,send=fetch){
       try{
         await sendMail(env,send,{
           to:[data.email],
-          subject:'ImporteLED | 已订阅新项目通知',
-          text:['您已订阅 ImporteLED 新询价项目通知。','有新项目时我们会发邮件到此地址。','','打开看板：',board].join('\n')
+          subject:'进口LED | 已订阅新项目通知',
+          text:['您已订阅 进口LED 新询价项目通知。','有新项目时我们会发邮件到此地址。','','打开看板：',board].join('\n')
         },'welcome-'+data.id);
       }catch{}
     }

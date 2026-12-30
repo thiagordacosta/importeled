@@ -1,7 +1,7 @@
 (() => {
   function sheetQuery(query) {
     return new Promise((resolve, reject) => {
-      const id = globalThis.ImporteLEDPublicSheetId;
+      const id = globalThis.进口LEDPublicSheetId;
       if (!/^[A-Za-z0-9_-]{20,}$/.test(id || '')) return reject(new Error('Planilha não configurada.'));
       const callback = `importeledExpert_${Date.now()}_${Math.random().toString(36).slice(2)}`;
       const url = new URL(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq`);
@@ -41,7 +41,7 @@
     if (!response.ok) throw new Error(unavailable);
     return response.json();
   }
-  const pricing = globalThis.ImporteLEDExpertPricing;
+  const pricing = globalThis.进口LEDExpertPricing;
   const currency = new Intl.NumberFormat('pt-BR', {
     style: 'currency', currency: 'BRL', minimumFractionDigits: 2
   });
@@ -144,7 +144,7 @@
     const family = rental ? 'rental_' + environment : environment + '_fixed_front';
     if (!table[family]?.length) {
       if (family === 'outdoor_fixed_front') {
-        showConsultant('Olá, ImporteLED! Gostaria de uma cotação para um painel fixo de ambiente externo.');
+        showConsultant('Olá, 进口LED! Gostaria de uma cotação para um painel fixo de ambiente externo.');
         throw new Error('Ainda não há preços para painéis fixos de ambiente externo.');
       }
       throw new Error('Sem preços para esta configuração.');
@@ -159,7 +159,7 @@
       const built = realPanel(dimensions, model, family);
       const usedArea = built?.area ?? area;
       const fob = usedArea * model.usd_per_m2 + FOB_FEE_USD;
-      const costs = ImporteLEDImportCost.calculate(fob, usedArea);
+      const costs = 进口LEDImportCost.calculate(fob, usedArea);
       const quote = {application: environment, family, pitch: model.pitch, area: usedArea,
         ...built, model, ...costs};
       quote.label = installationLabel(lead, quote, model.series);
@@ -281,7 +281,7 @@
       return row;
     }));
     const message = [
-      'Olá, ImporteLED! Gostaria de confirmar esta cotação atualizada.',
+      'Olá, 进口LED! Gostaria de confirmar esta cotação atualizada.',
       byId('installation').textContent,
       modelName(model.pitch) + ' · ' + byId('series-note').textContent,
       currency.format(perM2) + '/m²',
@@ -320,8 +320,8 @@
       const area = pricing.area(lead.area);
       if (!area || area < 6) {
         showConsultant(area
-          ? 'Olá, ImporteLED! Meu projeto tem menos de 6 m². Quais opções estão disponíveis?'
-          : 'Olá, ImporteLED! Preciso de ajuda para confirmar as medidas do painel e receber uma cotação.');
+          ? 'Olá, 进口LED! Meu projeto tem menos de 6 m². Quais opções estão disponíveis?'
+          : 'Olá, 进口LED! Preciso de ajuda para confirmar as medidas do painel e receber uma cotação.');
         status.textContent = area ? 'A área mínima do painel é de 6 m².' : 'Não foi possível identificar a área no formulário.';
         return;
       }

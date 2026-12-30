@@ -18,7 +18,7 @@
     area:'面积', missing:'尺寸待确认', waiting:'确认尺寸后即可报价。',
     pitches:'可选点间距', installation:'安装方式',
     bid:'提交报价', close:'关闭',
-    send:'发送报价', sending:'发送中…', sent:'报价已提交给 ImporteLED。',
+    send:'发送报价', sending:'发送中…', sent:'报价已提交给 进口LED。',
     privacy:'隐私政策（葡萄牙语）'
   };
   const t = key => words[key];
@@ -65,7 +65,7 @@
 
   function sheetTable(query) {
       return new Promise((resolve, reject) => {
-        const sheetId = globalThis.ImporteLEDPublicSheetId;
+        const sheetId = globalThis.进口LEDPublicSheetId;
         if (!/^[A-Za-z0-9_-]{20,}$/.test(sheetId || '')) return reject(new Error('no-sheet'));
         const callback = `importeledComp_${Date.now()}_${Math.random().toString(36).slice(2)}`;
         const url = new URL(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq`);
@@ -252,7 +252,7 @@
         if(file)payload.attachment=await encodeAttachment(file);
         body=JSON.stringify({...payload,id:attempt.id});
       }else{
-        body=new URLSearchParams({_subject:'ImporteLED | 新项目通知订阅申请',_template:'table',email:payload.email});
+        body=new URLSearchParams({_subject:'进口LED | 新项目通知订阅申请',_template:'table',email:payload.email});
       }
       const endpoint=mailApi || 'https://formsubmit.co/ajax/'+subscriptionRecipient;
       const response=await fetch(large?endpoint+'/upload':endpoint,{
@@ -301,7 +301,7 @@
     try{
       await sendRequest(message=>{result.textContent=message},{type:'subscribe',...details});
       result.dataset.error='false';
-      result.textContent='订阅申请已提交，等待 ImporteLED 团队确认。';
+      result.textContent='订阅申请已提交，等待 进口LED 团队确认。';
       subscribe.reset();
       subscribe.hidden=true;
       id('subscribe-another').hidden=false;

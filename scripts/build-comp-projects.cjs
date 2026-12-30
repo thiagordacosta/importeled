@@ -34,7 +34,7 @@ function project({c}, index) {
 
 if (require.main === module) {
   require('../LED/calc-config.js');
-  const url = new URL('https://docs.google.com/spreadsheets/d/'+globalThis.ImporteLEDPublicSheetId+'/gviz/tq');
+  const url = new URL('https://docs.google.com/spreadsheets/d/'+globalThis.进口LEDPublicSheetId+'/gviz/tq');
   url.search = new URLSearchParams({gid:'0',headers:'1',tqx:'out:json',tq:'select N,O,P,Q,S'});
   const raw = execFileSync('curl',['-fsSL','--max-time','25',url.href],{encoding:'utf8',maxBuffer:10000000});
   const table = JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1)).table;

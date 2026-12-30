@@ -19,7 +19,7 @@ test("Usa cotação fixa de 5,50 na fórmula origem × 2 × cotação", async ()
 test("Carrega a referência no navegador sem consultar a rede", async () => {
   const context = vm.createContext({ fetch() { throw new Error("Network unavailable"); } });
   vm.runInContext(fs.readFileSync(require.resolve("../assets/ptax.js"), "utf8"), context);
-  const ptax = await context.ImporteLEDPtax.loadPtax();
+  const ptax = await context.进口LEDPtax.loadPtax();
   assert.equal(ptax.rate, 5.5);
   assert.equal(ptax.date, "2026-10-19");
 });
