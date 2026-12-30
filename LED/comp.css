@@ -68,10 +68,6 @@ textarea{resize:vertical}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hint{font-size:12px;color:var(--soft)}
 #feedback:not(:empty){margin:14px 0}
-.mail-options{font-size:14px;overflow-wrap:anywhere}
-.mail-options button{color:#104ebd;text-decoration:underline;padding:9px 0;margin-right:14px}
-.mail-options div{color:var(--soft)}
-.mail-options [hidden]{display:none}
 @media(max-width:1050px){#projects{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{flex-direction:column;align-items:stretch}.filters{order:-1}#tabs{gap:18px}.intro{gap:18px}}
 @media(max-width:670px){.portal{margin-left:auto;border:0;padding:0}.top{height:60px}.brand{width:144px}.intro{margin:24px 0 14px}.intro-copy p{font-size:14px}.filters{margin:0;gap:6px}.filters label,.filters>select{flex:1;min-width:0;padding:0 6px}.filters label select{width:100%}select{font-size:13px}.toolbar{gap:2px}#tabs{display:grid;grid-template-columns:1fr 1fr;font-size:13px;gap:6px;margin:9px 0 12px}
 #tabs button{border:1px solid var(--line);border-radius:7px;padding:8px 4px;background:white}

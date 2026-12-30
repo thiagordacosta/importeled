@@ -186,35 +186,6 @@
       clearTimeout(slow);
     }
   }
-  function resetMail(form){
-    const options=id(form.id+'-options');
-    options.hidden=false;
-    options.querySelector('div').textContent='';
-    const text=options.querySelector('textarea');
-    text.value='';
-    text.hidden=true;
-  }
-  function prepareMail(button,recipient,subject,details,pending){
-    const options=button.parentElement;
-    const status=options.querySelector('div');
-    const text=options.querySelector('textarea');
-    const body=details.email || Object.entries(details).map(([k,v])=>k+'：'+v).join('\n');
-    const warning=pending?'在线提交仍在处理中，请避免重复发送。':'';
-    text.hidden=true;
-    if(button.value==='copy'){
-      text.value='收件人：'+recipient+'\n主题：'+subject+'\n\n'+body;
-      text.hidden=false;
-      text.select();
-      status.textContent=warning+'请复制以下内容，并在邮箱中发送。';
-      navigator.clipboard?.writeText(text.value).then(()=>{
-        if(!text.hidden)status.textContent=warning+'已复制，请在邮箱中粘贴并发送至 '+recipient+'。';
-      }).catch(()=>{});
-    }else{
-      status.textContent=warning+'请在邮箱应用中点击发送。若未打开，请使用复制功能。收件人：'+recipient;
-      window.location.href='mailto:'+recipient+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-    }
-  }
-
   const subscribe=id('subscribe');
   const subscriptionRecipient=new URL(subscribe.action).pathname.slice(1);
   const email=subscribe.elements.email;
@@ -223,7 +194,6 @@
   function resetSubscription(){
     email.setCustomValidity('');
     result.textContent='';
-    resetMail(subscribe);
     id('subscribe-another').hidden=true;
   }
   email.oninvalid=()=>email.setCustomValidity('请输入有效的工作邮箱地址。');
@@ -238,8 +208,6 @@
     if(subscribe.hidden || !subscribe.reportValidity())return;
     const subject='ImporteLED | 新项目通知订阅申请';
     const details={email:email.value.trim()};
-    if(event.submitter?.parentElement===id('subscribe-options'))
-      return prepareMail(event.submitter,subscriptionRecipient,subject,details,submit.disabled);
     if(submit.disabled)return;
     resetSubscription();
     submit.disabled=true;
@@ -251,7 +219,6 @@
       result.textContent='订阅申请已提交，等待 ImporteLED 团队确认。';
       subscribe.reset();
       subscribe.hidden=true;
-      id('subscribe-options').hidden=true;
       id('subscribe-another').hidden=false;
     }catch(error){
       result.dataset.error='true';
@@ -270,7 +237,6 @@
     id('spec').textContent=[p.id,size(p),area(p)+' 平方米',pitches(p)].join(' · ');
     id('send').textContent=t('send');
     id('feedback').textContent='';
-    resetMail(form);
     const bid=bids.get(p.id);
     if(bid)for(const [name,value] of Object.entries(bid.data))form.elements[name].value=value;
     updateBid();
@@ -287,14 +253,13 @@
     for(const field of form.querySelectorAll('input,textarea'))field.readOnly=pending;
     id('send').disabled=pending;
     id('send').textContent=t(pending?'sending':'send');
-    form.hidden=id('quote-options').hidden=!!bid?.sent;
+    form.hidden=!!bid?.sent;
     id('new-quote').hidden=!bid?.sent;
     id('feedback').textContent=bid?.message || '';
   }
   form.oninput=event=>{
     event.target.setCustomValidity('');
     bids.delete(current.id);
-    resetMail(form);
     updateBid();
   };
   form.onsubmit=async event=>{
@@ -311,10 +276,7 @@
     };
     const key=current.id;
     const pending=!!bids.get(key)?.pending;
-    if(event.submitter?.parentElement===id('quote-options'))
-      return prepareMail(event.submitter,bidRecipient,subject,details,pending);
     if(pending)return;
-    resetMail(form);
     // Keep the response attached to its project even if another dialog opens.
     const bid={data,pending:true};
     const notify=message=>{
@@ -341,7 +303,6 @@
   id('new-quote').onclick=()=>{
     bids.delete(current.id);
     form.reset();
-    resetMail(form);
     updateBid();
   };
   id('close').onclick=()=>dialog.close();
