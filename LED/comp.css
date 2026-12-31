@@ -3,7 +3,7 @@
 body{margin:0;background:#f5f8fd;color:var(--ink);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 .wrap{width:min(1180px,92%);margin:auto}
 header{background:var(--ink)}
-.top,.brand,.intro,.toolbar,#tabs,.filters,.filters label,.search,.results,.card-top,.badge,.primary,footer{display:flex;align-items:center}
+.top,.brand,.intro,.toolbar,#tabs,.filters,.filters label,.results,.card-top,.badge,.primary,footer{display:flex;align-items:center}
 .top{height:72px}
 .brand{width:174px;height:100%;overflow:hidden}
 .brand img{width:145%;height:auto;flex:none;margin-left:-22.5%}
@@ -20,9 +20,7 @@ h1,h2,h3,p,dl,dd{margin:0}
 .intro{margin:32px 0;align-items:center;gap:32px}
 h1{font-size:clamp(32px,4vw,46px);line-height:1.16;letter-spacing:0}
 .intro-copy p{font-size:16px;margin-top:10px;color:var(--soft)}
-.search,.filters label,.filters>select{background:white;border:1px solid #d6dfec;border-radius:9px;padding:0 12px;gap:7px}
-.search{width:min(100%,365px);margin-top:20px;height:44px;color:var(--soft)}
-.search input{font-size:14px;width:100%;height:100%}
+.filters label,.filters>select{background:white;border:1px solid #d6dfec;border-radius:9px;padding:0 12px;gap:7px}
 .toolbar{border-bottom:1px solid #d1ddeb}
 .filters{gap:10px;margin-bottom:10px}
 .filters label select{height:38px}
@@ -70,7 +68,7 @@ form input{display:block;border:1px solid #cad6e6;border-radius:7px;width:100%;f
 @media(max-width:670px){.portal{margin-left:auto;border:0;padding:0}.top{height:60px}.brand{width:144px}.intro{margin:24px 0 14px}.intro-copy p{font-size:14px}.filters{margin:0;gap:6px}.filters label,.filters>select{flex:1;min-width:0;padding:0 6px}.filters label select{width:100%}select{font-size:13px}.toolbar{gap:2px}#tabs{display:grid;grid-template-columns:1fr 1fr;font-size:13px;gap:6px;margin:9px 0 12px}
 #tabs button{border:1px solid var(--line);border-radius:7px;padding:8px 4px;background:white}
 #tabs button[aria-pressed=true]{border-color:var(--blue);background:#edf4ff}
-#tabs span{margin-left:4px;padding:1px 5px}#projects{grid-template-columns:minmax(0,1fr);gap:16px}.results{font-size:12px;padding:14px 0}.content,dialog{padding:16px}.size{font-size:22px}.search input{font-size:16px}.filters svg{display:none}}
+#tabs span{margin-left:4px;padding:1px 5px}#projects{grid-template-columns:minmax(0,1fr);gap:16px}.results{font-size:12px;padding:14px 0}.content,dialog{padding:16px}.size{font-size:22px}.filters svg{display:none}}
 
 .intro-copy{flex:1;min-width:0}
 .alerts{width:min(48%,510px);padding:21px 24px;background:linear-gradient(115deg,#fff,#eaf2ff);border:1px solid #cbdcf8;border-radius:16px}
@@ -87,9 +85,7 @@ form input{display:block;border:1px solid #cad6e6;border-radius:7px;width:100%;f
 #subscribe-another{font-size:14px;padding:0;margin-top:6px}
 @media(max-width:850px){
   .intro{display:grid;grid-template-columns:minmax(0,1fr)}
-  .alerts,.search{width:100%}
-  .alerts{padding:16px}
-  .search{margin-top:14px}
+  .alerts{width:100%;padding:16px}
   #subscribe button{padding:0 12px}
 }
 @media(max-width:365px){#subscribe{grid-template-columns:1fr}}

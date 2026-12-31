@@ -7,7 +7,6 @@
   const words = {
     portal:'供应商平台', title:'LED 显示屏项目',
     intro:'查看屏幕规格，上传报价文件。',
-    search:'搜索项目编号或点间距',
     all:'可报价', indoor:'室内', outdoor:'户外',
     unknown:'未指定', pending:'尺寸待确认',
     mount:'全部安装方式', fixed:'固定安装', mobile:'移动安装',
@@ -171,9 +170,7 @@
 
   const matches = (p,key) => key==='pending' ? !p.width : !!p.width && (key==='all'||key===p.env);
   function render(append=false) {
-    const search=id('query').value.trim().toLowerCase();
-    const rows=projects.filter(p=>matches(p,filter) && (!id('mount').value||id('mount').value===p.installation)
-      && (p.id+' '+pitches(p)).toLowerCase().includes(search));
+    const rows=projects.filter(p=>matches(p,filter) && (!id('mount').value||id('mount').value===p.installation));
     const sort=id('order').value;
     if(sort!=='recent') rows.sort((a,b)=>((area(a)||0)-(area(b)||0))*(sort==='largest'?-1:1));
     const grid=id('projects');
@@ -188,8 +185,6 @@
   }
   function setup(){
     for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
-    id('query').placeholder=t('search');
-    id('query').setAttribute('aria-label',t('search'));
     id('close').setAttribute('aria-label',t('close'));
     id('more').textContent=t('more');
     id('date').textContent=date?t('updated')+'：'+new Date(date+'T00:00:00').toLocaleDateString('zh-CN',{dateStyle:'long'}):'';
@@ -403,7 +398,6 @@
     id('choose-file').focus();
   };
   id('close').onclick=()=>dialog.close();
-  id('query').oninput=()=>render();
   id('mount').onchange=id('order').onchange=()=>render();
   id('more').onclick=()=>render(true);
   setup();
